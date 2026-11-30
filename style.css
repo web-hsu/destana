@@ -524,7 +524,7 @@ body:not(.ekspor)[data-view="peta"] .halaman>*:not(.v-peta):not(.v-all){display:
 body:not(.ekspor):not([data-view="peta"]) .halaman>.peta-kartu{position:fixed;left:-30000px;top:0;width:min(1240px,calc(100vw - 40px));visibility:hidden;pointer-events:none}
 
 /* urutan di Home */
-body:not(.ekspor) .banner{order:1} body:not(.ekspor) .indikator{order:2} body:not(.ekspor) .cw{order:3} body:not(.ekspor) .kpi{order:4} body:not(.ekspor) .qa{order:5} body:not(.ekspor) .sumber{order:20}
+body:not(.ekspor) .banner{order:1} body:not(.ekspor) .indikator{order:2} body:not(.ekspor) .cw{order:3} body:not(.ekspor) .qa{order:5} body:not(.ekspor) .sumber{order:20}
 
 /* bilah judul halaman (Peta/Data/Download) */
 .w-pagebar{background:linear-gradient(135deg,#0b3a6b 0%,#1246a8 60%,#1d62d6 100%);color:#fff;position:relative;overflow:hidden}
