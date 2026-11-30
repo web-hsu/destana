@@ -1,5 +1,5 @@
 /* ================================================================
- * DESTANA (Desa/Kelurahan Tanggap Bencana) HSU — tampilan dashboard satu halaman
+ * DESTANA (Desa Tangguh Bencana) HSU — tampilan dashboard satu halaman
  * Data: SNAP (snapshot) dan REKAP (rekap harian) dari data-modul.js; peta Leaflet; grafik SVG tanpa pustaka tambahan.
  * ================================================================ */
 
@@ -15,6 +15,9 @@ const IKON_TETES = '<svg viewBox="0 0 24 24"><path d="M12 2.5c3.6 4.2 6 7.4 6 10
 
 let kecAktif = null;      // kecamatan yang dipilih (null = ringkasan kabupaten)
 let EKSPOR = false;       // true saat membuat gambar JPG (tata letak khusus 2 halaman)
+// Urutan kecamatan dari wilayah hulu ke hilir (arah aliran Sungai Negara menuju Barito). Ubah di sini bila perlu.
+const URUT_ALIRAN = ["Haur Gading", "Amuntai Utara", "Banjang", "Amuntai Tengah", "Amuntai Selatan", "Sungai Tabukan", "Sungai Pandan", "Babirik", "Danau Panggang", "Paminggir"];
+const noAliran = n => { const i = URUT_ALIRAN.indexOf(n); return i < 0 ? 999 : i; };
 const SKALA_JPG = 2;
 const HAL = [{ l: 1280 }, { l: 1280 }];   // lebar gambar 1 dan 2 sama (samakan dengan style.css); tinggi mengikuti isi masing-masing
 
@@ -336,7 +339,7 @@ function tabelHujanHariIni() {
   if (!SNAP) return '<span style="color:#5d6f78">' + esc(pesanData()) + '</span>';
   const ks = (kecAktif ? [kecAktif] : adaKec().slice()).map(k => ({ k: k, d: hujanHariIni(C(k)) }));
   if (!ks.some(x => x.d)) return '<span style="color:#5d6f78">Data hujan per jam belum tersedia. Perbarui Kode.gs ke versi terbaru lalu deploy versi baru.</span>';
-  ks.sort((a, b) => ((b.d && b.d.kini) || 0) - ((a.d && a.d.kini) || 0) || ((b.d && b.d.tot) || 0) - ((a.d && a.d.tot) || 0) || a.k.localeCompare(b.k));
+  ks.sort((a, b) => noAliran(a.k) - noAliran(b.k) || a.k.localeCompare(b.k));
   let isi;
   if (kecAktif) {
     const d = ks[0].d;
@@ -389,7 +392,7 @@ function renderPetaUpdate() {
 function renderTabel() {
   const el = $("tabel");
   if (!SNAP) { el.innerHTML = '<div class="kosong">' + esc(pesanData()) + '</div>'; return; }
-  const ks = adaKec().sort((a, b) => C(b).skor.risiko - C(a).skor.risiko || a.localeCompare(b));
+  const ks = adaKec().sort((a, b) => noAliran(a) - noAliran(b) || a.localeCompare(b));
   const baris = ks.map(k => {
     const c = C(k), lv = LV[c.skor.status], h = c.hujan || {}, d = c.debit || {}, cu = c.cuaca;
     return '<tr data-kec="' + esc(k) + '"' + (k === kecAktif ? ' class="aktif"' : "") + '>' +
@@ -405,7 +408,7 @@ function renderTabel() {
   el.innerHTML = '<table class="tb"><thead><tr><th class="t">Kecamatan</th><th class="t">Cuaca (BMKG)</th><th>Hujan 1 jam</th><th>Hujan 24 jam</th><th>Hujan 3 hari ke depan</th><th>Debit</th><th>TMA</th><th>Skor</th><th>Status</th></tr></thead><tbody>' + baris +
     '</tbody><tfoot><tr><td>Kabupaten</td><td class="t"></td><td>' + fx(rataA(ks.map(k => C(k).hujan && C(k).hujan.jam1)), 1) + '</td><td>' + fx(rataA(ks.map(k => C(k).hujan && C(k).hujan.jam24)), 1) + '</td><td>' + fx(rataA(ks.map(k => C(k).hujan && C(k).hujan.h3)), 1) + '</td>' +
     '<td>' + fx(mx(c => c.debit && c.debit.now), 1) + '</td><td>' + fx(mx(c => c.tma && c.tma.valid ? c.tma.cm : null), 0) + '</td><td>' + r.rataSkor + '</td><td><span class="lencana lv' + LV[r.tertinggi] + '">' + esc(r.tertinggi) + '</span></td></tr></tfoot></table>' +
-    '<p class="sm-muted" style="margin:8px 2px 0">Satuan: hujan mm, debit m³/s, TMA cm (TMA opsional, diinput petugas). Baris Kabupaten: rata-rata untuk hujan dan skor, nilai tertinggi untuk debit dan TMA. Urut dari skor risiko tertinggi.</p>';
+    '<p class="sm-muted" style="margin:8px 2px 0">Satuan: hujan mm, debit m³/s, TMA cm (TMA opsional, diinput petugas). Baris Kabupaten: rata-rata untuk hujan dan skor, nilai tertinggi untuk debit dan TMA. Urut dari wilayah hulu ke hilir.</p>';
 }
 
 // ================= GRAFIK SVG =================
