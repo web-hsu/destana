@@ -510,15 +510,23 @@ function renderJam() {
   el.innerHTML = judul + s + '<div class="jam-kaki"><span><i style="background:#9fb3bd"></i>24 jam terakhir: ' + fmtN(t24, 1) + ' mm</span><span><i style="background:#3b8fc4"></i>24 jam ke depan: ' + fmtN(d24, 1) + ' mm</span><span class="jam-cat">Estimasi model Open-Meteo, bukan alat penakar hujan</span></div>';
 }
 
+function geserHari(tgl, n) { const t = new Date(tgl + "T00:00:00Z"); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); }
+
 function renderDebit() {
   const el = $("kDebit");
   const ks = adaKec().filter(k => C(k).debit && C(k).debit.seri && C(k).debit.seri.length);
   const kd = kecAktif && ks.indexOf(kecAktif) >= 0 ? kecAktif : (ks.length ? ks.reduce((m, k) => C(k).debit.max7 > C(m).debit.max7 ? k : m, ks[0]) : null);
   const judul = '<div class="kartu-kepala"><h2>Debit Sungai</h2><span class="petunjuk">' + (kd ? esc(kd) + (kecAktif ? "" : " (debit puncak tertinggi)") : "") + " · m³/s</span></div>";
   if (!SNAP || !kd) { el.innerHTML = judul + '<div class="kosong">' + esc(SNAP ? "Data debit belum tersedia." : pesanData()) + '</div>'; return; }
-  const d = C(kd).debit, hariIni = tglWITA(0), seri = d.seri;
-  const W = 560, H = 240, L = 44, R = 12, T = 26, B = 42, tinggi = H - T - B, mk = nice(Math.max(1, d.max7, Math.max.apply(null, seri.map(x => x.q))) * 1.1), n = seri.length;
-  const X = i => L + (W - L - R) * (n === 1 ? .5 : i / (n - 1)), Y = v => T + tinggi * (1 - v / mk);
+  const d = C(kd).debit, hariIni = tglWITA(0);
+  // rentang hari sama dengan Prakiraan Curah Hujan: 3 hari sebelumnya, hari ini, 7 hari ke depan
+  const awal = geserHari(hariIni, -3), akhir = geserHari(hariIni, 7);
+  const seri = d.seri.filter(x => x.d >= awal && x.d <= akhir).map(x => ({ d: x.d, q: x.q, k: x.d < hariIni ? "lalu" : x.d === hariIni ? "ini" : "depan" }));
+  if (!seri.length) { el.innerHTML = judul + '<div class="kosong">Data debit belum tersedia.</div>'; return; }
+  const W = 560, H = 240, L = 40, R = 8, T = 24, B = 42, tinggi = H - T - B, n = seri.length, bw = (W - L - R) / n;
+  const mk = nice(Math.max(1, Math.max.apply(null, seri.map(x => x.q))) * 1.1);
+  const X = i => L + (i + .5) * bw, Y = v => T + tinggi * (1 - v / mk);   // titik di tengah kolom hari, sejajar dengan batang hujan
+  const warna = { lalu: "#9fb3bd", ini: "#0b4a6f", depan: "#3b8fc4" };
   const pts = seri.map((x, i) => X(i) + "," + Y(x.q)).join(" ");
   let s = '<svg class="gf" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Debit sungai harian">';
   [0, .5, 1].forEach(f => { const y = T + tinggi * (1 - f); s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y + '" y2="' + y + '" stroke="#e1e8e6"/><text x="' + (L - 5) + '" y="' + (y + 4) + '" font-size="11" fill="#5d6f78" text-anchor="end">' + fmtN(mk * f, mk < 10 ? 1 : 0) + '</text>'; });
@@ -527,13 +535,16 @@ function renderDebit() {
   if (iIni >= 0) s += '<line x1="' + X(iIni) + '" x2="' + X(iIni) + '" y1="' + T + '" y2="' + (T + tinggi) + '" stroke="#f08a00" stroke-dasharray="4 3"/><text x="' + X(iIni) + '" y="' + (T - 8) + '" font-size="11" font-weight="700" fill="#f08a00" text-anchor="middle">hari ini</text>';
   const iMk = seri.reduce((m, x, i) => x.q > seri[m].q ? i : m, 0);
   seri.forEach((x, i) => {
-    s += '<circle cx="' + X(i) + '" cy="' + Y(x.q) + '" r="' + (i === iMk ? 4.5 : 2.6) + '" fill="' + (i === iMk ? "#d92d27" : "#0b4a6f") + '"/>';
-    if (i % 2 === 0 || n < 9) s += '<text x="' + X(i) + '" y="' + (H - 24) + '" font-size="10.5" fill="#14232b" text-anchor="middle">' + esc(hariSingkat(x.d)) + '</text><text x="' + X(i) + '" y="' + (H - 11) + '" font-size="10.5" fill="#5d6f78" text-anchor="middle">' + tglPendek(x.d) + '</text>';
+    s += '<circle cx="' + X(i) + '" cy="' + Y(x.q) + '" r="' + (i === iMk ? 4.5 : 3) + '" fill="' + (i === iMk ? "#d92d27" : warna[x.k]) + '" stroke="#fff" stroke-width="1"/>' +
+         '<text x="' + X(i) + '" y="' + (H - 24) + '" font-size="10.5" font-weight="' + (x.k === "ini" ? 800 : 500) + '" fill="#14232b" text-anchor="middle">' + esc(hariSingkat(x.d)) + '</text>' +
+         '<text x="' + X(i) + '" y="' + (H - 11) + '" font-size="10.5" fill="#5d6f78" text-anchor="middle">' + tglPendek(x.d) + '</text>';
   });
   s += '<text x="' + X(iMk) + '" y="' + (Y(seri[iMk].q) - 9) + '" font-size="11.5" font-weight="800" fill="#d92d27" text-anchor="middle">' + fmtN(seri[iMk].q, 1) + '</text></svg>';
+  const pk = seri.filter(x => x.d >= hariIni).reduce((m, x) => !m || x.q > m.q ? x : m, null);
   el.innerHTML = judul + s +
-    '<p class="catatan-kecil">Sekarang ' + fx(d.now, 1) + " m³/s; rata-rata 7 hari terakhir " + fx(d.base, 1) + "; puncak " + fx(d.max7, 1) + " m³/s" + (d.tglMax ? " pada " + tglPendek(d.tglMax) : "") +
-    (d.rasio != null ? " (" + fx(d.rasio, 2) + "× rata-rata)" : "") + ". Debit adalah hasil simulasi GloFAS, bukan pengukuran alat di lapangan.</p>";
+    '<div class="gf-legenda"><span><i style="background:#9fb3bd"></i>Beberapa hari lalu</span><span><i style="background:#0b4a6f"></i>Hari ini</span><span><i style="background:#3b8fc4"></i>Prakiraan</span></div>' +
+    '<p class="catatan-kecil">Sekarang ' + fx(d.now, 1) + " m³/s; rata-rata 7 hari terakhir " + fx(d.base, 1) + "; puncak " + fx(pk ? pk.q : d.max7, 1) + " m³/s" + (pk ? " pada " + tglPendek(pk.d) : "") +
+    (d.rasio != null ? " (" + fx(d.rasio, 2) + "× rata-rata)" : "") + ". Sumber: simulasi GloFAS (Open-Meteo) di titik sungai terdekat, bukan pengukuran alat di lapangan.</p>";
 }
 
 // ================= DETAIL KECAMATAN =================
