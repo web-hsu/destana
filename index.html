@@ -8,13 +8,32 @@
   <link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png?v=1">
   <link rel="shortcut icon" href="favicon.ico?v=1">
   <link rel="apple-touch-icon" href="apple-touch-icon.png?v=1">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-  <link rel="stylesheet" href="style.css?v=53">
+  <link rel="stylesheet" href="style.css?v=54">
 </head>
 <body>
 
+<!-- ============ TAMPILAN WEB: bilah tanggal & menu (tidak ikut JPG/PDF) ============ -->
+<div class="web-only w-top"><div class="w-top-in">
+  <span id="wTgl">—</span>
+  <span class="w-wkt">Standar Waktu Indonesia <b class="jam" id="wJam">00 : 00 : 00</b> / <b class="jam" id="wUtc">00 : 00 : 00</b> UTC</span>
+</div></div>
+<nav class="web-only w-nav" aria-label="Menu utama"><div class="w-nav-in">
+  <a class="w-merek" href="#home" data-menu="home"><img src="logo-pemda.png?v=2" alt="Logo Pemerintah Kabupaten Hulu Sungai Utara"><span>Pemerintah Kabupaten<br>Hulu Sungai Utara</span></a>
+  <div class="w-menu" id="wMenu">
+    <a href="#home" data-menu="home" class="aktif">Home</a>
+    <a href="#peta" data-menu="peta">Peta</a>
+    <a href="#data" data-menu="data">Data</a>
+    <a href="#download" data-menu="download">Download</a>
+  </div>
+  <a class="w-cta" href="#download" data-menu="download">Unduh Laporan</a>
+</div></nav>
+
 <!-- ============ KOP ============ -->
-<header class="kop">
+<header class="kop" id="home">
   <div class="logo-grup" id="logoKiri"><img class="logo-pemda" src="logo-pemda.png?v=2" alt="Logo Pemerintah Kabupaten Hulu Sungai Utara"></div>
   <div class="judul">
     <h1>DESTANA</h1>
@@ -27,12 +46,6 @@
 
 <main class="halaman">
 
-  <!-- tombol aksi -->
-  <div class="bar-aksi">
-    <button type="button" class="btn utama" id="btJpg">Download JPG</button>
-    <button type="button" class="btn" id="btPdf">Download PDF</button>
-  </div>
-
   <!-- status tertinggi -->
   <section class="banner" id="banner" aria-live="polite"></section>
 
@@ -40,7 +53,7 @@
   <section class="indikator" id="indikator"></section>
 
   <!-- peta -->
-  <section class="kartu peta-kartu">
+  <section class="kartu peta-kartu" id="peta">
     <div class="kartu-kepala">
       <h2>Peta Tingkat Siaga Banjir per Kecamatan</h2>
       <span class="petunjuk">Klik kecamatan untuk melihat detail. Klik lagi untuk kembali.</span>
@@ -56,6 +69,11 @@
     </div>
     <div class="peta-atribusi">Peta: &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · <a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a><span id="statusPeta"></span></div>
   </section>
+
+  <div class="web-only sek-judul" id="data">
+    <h2>Data Prakiraan &amp; Kondisi</h2>
+    <p>Prakiraan curah hujan, debit sungai, dan kondisi tiap kecamatan dari hulu ke hilir.</p>
+  </div>
 
   <!-- prakiraan curah hujan + debit sungai (berdampingan) -->
   <section class="dua-kolom sama">
@@ -80,6 +98,31 @@
   <!-- sumber & catatan -->
   <section class="sumber" id="sumber"></section>
 
+  <!-- ============ TAMPILAN WEB: menu Download (tidak ikut JPG/PDF) ============ -->
+  <section class="web-only dl" id="download">
+    <div class="sek-judul"><h2>Download</h2><p>Unduh laporan analisis bahaya banjir untuk dibagikan atau diarsipkan.</p></div>
+    <div class="dl-grid">
+      <div class="dl-kartu">
+        <div class="dl-ikon jpg">JPG</div>
+        <h3>Gambar JPG</h3>
+        <p>Laporan 2 halaman (peta dan grafik; tabel kondisi per kecamatan) dengan ukuran sama, siap dibagikan lewat WhatsApp.</p>
+        <button type="button" class="btn utama" id="btJpg">Download JPG</button>
+      </div>
+      <div class="dl-kartu">
+        <div class="dl-ikon pdf">PDF</div>
+        <h3>Dokumen PDF</h3>
+        <p>Isi yang sama dengan JPG dalam satu berkas PDF dua halaman, cocok untuk dicetak atau diarsipkan.</p>
+        <button type="button" class="btn utama" id="btPdf">Download PDF</button>
+      </div>
+      <div class="dl-kartu">
+        <div class="dl-ikon csv">CSV</div>
+        <h3>Data CSV</h3>
+        <p>Tabel kondisi per kecamatan (hujan, debit, TMA, skor, status) untuk diolah di Excel atau Google Sheets.</p>
+        <button type="button" class="btn" data-csv="kondisi">Unduh CSV</button>
+      </div>
+    </div>
+  </section>
+
 </main>
 
 <footer class="kaki">
@@ -99,6 +142,6 @@
 <script src="batas-wilayah.js?v=2"></script>
 <script src="data-modul.js?v=26"></script>
 <script src="jalan-sungai.js"></script>
-<script src="app.js?v=57"></script>
+<script src="app.js?v=58"></script>
 </body>
 </html>

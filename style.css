@@ -402,3 +402,76 @@ body.ekspor.hal1 .logo-grup img.logo-pemda{max-height:72px;max-width:270px}
 body.ekspor.hal1 .logo-grup img.logo-bangkit{max-height:72px;max-width:230px}
 body.ekspor.hal2 .logo-grup img.logo-pemda{max-height:72px;max-width:270px}
 body.ekspor.hal2 .logo-grup img.logo-bangkit{max-height:72px;max-width:230px}
+
+
+/* ================================================================
+ * TAMPILAN WEB (gaya portal BMKG) — hanya untuk layar.
+ * Semua aturan diawali body:not(.ekspor) atau .web-only, sehingga format JPG/PDF tidak berubah.
+ * ================================================================ */
+.web-only{display:none}
+body:not(.ekspor) .web-only{display:block}
+body.ekspor .web-only{display:none!important}
+body:not(.ekspor){--webfont:"Plus Jakarta Sans","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-family:var(--webfont);background:#fff;color:#0f172a}
+body:not(.ekspor) button,body:not(.ekspor) .btn{font-family:var(--webfont)}
+
+/* bilah tanggal & jam */
+.w-top{background:#eef3fb;border-bottom:1px solid #e1e8f3;color:#475569;font-size:12px;letter-spacing:.5px;text-transform:uppercase}
+.w-top-in{max-width:1280px;margin:0 auto;padding:11px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.w-top .jam{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#0b7a3b;font-weight:700;letter-spacing:.3px}
+
+/* menu utama */
+.w-nav{position:sticky;top:0;z-index:1200;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-bottom:1px solid #e8edf4}
+.w-nav-in{max-width:1280px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.w-merek{display:flex;align-items:center;gap:12px;color:#0f172a;text-decoration:none;font-size:12.5px;font-weight:800;line-height:1.25;text-transform:uppercase;letter-spacing:.2px}
+.w-merek img{height:46px;width:auto}
+.w-menu{display:flex;gap:6px}
+.w-menu a{padding:10px 18px;border-radius:10px;font-size:15px;font-weight:500;color:#334155;text-decoration:none;transition:background .15s,color .15s}
+.w-menu a:hover{background:#f1f5f9;color:#0f172a}
+.w-menu a.aktif{background:#fde9d6;color:#c2410c;font-weight:700}
+.w-cta{padding:10px 18px;border:1px solid #dbe3ee;border-radius:10px;font-size:14px;font-weight:600;color:#0f172a;text-decoration:none;background:#fff;box-shadow:0 2px 8px rgba(15,23,42,.05)}
+.w-cta:hover{border-color:#c2410c;color:#c2410c}
+
+/* judul utama (hero) */
+body:not(.ekspor) .kop{padding:40px 20px 18px}
+body:not(.ekspor) .judul h1{font-size:56px;letter-spacing:6px;font-weight:800;color:#0f172a}
+body:not(.ekspor) .judul .sub{font-size:20px;color:#1d4ed8;font-weight:700}
+body:not(.ekspor) .judul .sub2{font-size:15px;color:#64748b}
+body:not(.ekspor) .judul .waktu{margin-top:14px;font-size:13px;color:#64748b}
+
+/* halaman & judul bagian */
+body:not(.ekspor) .halaman{gap:22px;padding:12px 20px 48px}
+.sek-judul{margin:34px 0 -4px;scroll-margin-top:84px}
+.sek-judul h2{margin:0;font-size:36px;line-height:1.15;font-weight:800;letter-spacing:-.3px;color:#0f172a}
+.sek-judul p{margin:8px 0 0;font-size:15px;color:#64748b}
+body:not(.ekspor) #peta,body:not(.ekspor) #download{scroll-margin-top:84px}
+
+/* kartu & banner */
+body:not(.ekspor) .kartu{border-radius:20px;border:1px solid #e5ebf4;box-shadow:0 10px 28px rgba(30,64,175,.06);padding:22px 24px}
+body:not(.ekspor) .kartu-kepala h2{font-size:20px;font-weight:800}
+body:not(.ekspor) .banner{border-radius:16px;padding:18px 22px;border-left-width:1px;border-width:1.5px}
+body:not(.ekspor) .banner.lv0{border-color:var(--lv0)}
+body:not(.ekspor) .banner.lv1{border-color:var(--lv1)}
+body:not(.ekspor) .banner.lv2{border-color:var(--lv2)}
+body:not(.ekspor) .banner.lv3{border-color:var(--lv3)}
+body:not(.ekspor) .banner b{font-size:17px}
+body:not(.ekspor) .ind{border-radius:20px;border:1px solid #e1e9fb;background:linear-gradient(180deg,#eaf0ff 0%,#f6f9ff 100%);padding:18px 18px 16px;box-shadow:none}
+body:not(.ekspor) .ind::before{display:none}
+body:not(.ekspor) .ind:hover{box-shadow:0 10px 24px rgba(30,64,175,.10)}
+body:not(.ekspor) .ind-ikon{width:46px;height:46px;border-radius:14px;background:#fff}
+body:not(.ekspor) .ind .nilai{font-size:28px}
+body:not(.ekspor) .kpi-kartu{border-radius:20px;border-color:#e1e9fb;box-shadow:none;background:linear-gradient(180deg,#f5f8ff 0%,#fff 100%);padding:18px 20px}
+body:not(.ekspor) .sumber{border-radius:16px;padding:18px 22px}
+body:not(.ekspor) .btn{border-radius:10px;padding:10px 18px;font-size:14px}
+body:not(.ekspor) .btn.utama{background:#1d4ed8;border-color:#1d4ed8}
+body:not(.ekspor) .btn.utama:hover{background:#1e40af;color:#fff}
+body:not(.ekspor) .kaki{margin-top:0}
+
+/* menu Download */
+.dl{scroll-margin-top:84px}
+.dl .sek-judul{margin-top:34px}
+.dl-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:22px}
+.dl-kartu{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:26px 24px;border-radius:20px;border:1px solid #e1e9fb;background:linear-gradient(180deg,#eaf0ff 0%,#f8faff 100%)}
+.dl-kartu h3{margin:6px 0 0;font-size:20px;font-weight:800}
+.dl-kartu p{margin:0 0 8px;font-size:14px;color:#475569;line-height:1.55;flex:1}
+.dl-ikon{width:54px;height:54px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;letter-spacing:.5px;background:#fff;color:#1d4ed8;box-shadow:0 4px 12px rgba(30,64,175,.12)}
+.dl-ikon.pdf{color:#c2410c}.dl-ikon.csv{color:#0b7a3b}

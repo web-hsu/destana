@@ -717,3 +717,35 @@ function init() {
   langkah(iniData);
 }
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
+
+
+// ================= TAMPILAN WEB: tanggal/jam, menu, dan penanda menu aktif (tidak dipakai saat ekspor) =================
+(function webMenu() {
+  const jamEl = document.getElementById("wJam"), utcEl = document.getElementById("wUtc"), tglEl = document.getElementById("wTgl");
+  if (!jamEl) return;
+  const dua = n => String(n).padStart(2, "0");
+  function detik() {
+    const n = new Date();
+    tglEl.textContent = n.toLocaleDateString("id-ID", { timeZone: "Asia/Makassar", weekday: "long", day: "numeric", month: "long", year: "numeric" });
+    jamEl.textContent = n.toLocaleTimeString("id-ID", { timeZone: "Asia/Makassar", hour12: false, hour: "2-digit", minute: "2-digit", second: "2-digit" }).replace(/[.:]/g, " : ") + " WITA";
+    utcEl.textContent = dua(n.getUTCHours()) + " : " + dua(n.getUTCMinutes()) + " : " + dua(n.getUTCSeconds());
+  }
+  detik(); setInterval(detik, 1000);
+  const tautan = Array.from(document.querySelectorAll("[data-menu]")), menu = Array.from(document.querySelectorAll("#wMenu a"));
+  const target = nama => nama === "home" ? null : document.getElementById(nama);
+  function tandai(nama) { menu.forEach(a => a.classList.toggle("aktif", a.dataset.menu === nama)); }
+  tautan.forEach(a => a.addEventListener("click", e => {
+    e.preventDefault();
+    const nama = a.dataset.menu, el = target(nama);
+    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); else window.scrollTo({ top: 0, behavior: "smooth" });
+    tandai(nama);
+  }));
+  function sorot() {
+    if (document.body.classList.contains("ekspor")) return;
+    let aktif = "home";
+    ["peta", "data", "download"].forEach(n => { const el = document.getElementById(n); if (el && el.getBoundingClientRect().top <= 140) aktif = n; });
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) aktif = "download";
+    tandai(aktif);
+  }
+  window.addEventListener("scroll", sorot, { passive: true }); sorot();
+})();
