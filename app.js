@@ -300,6 +300,7 @@ function renderKop() {
   const bad = (SNAP.galat || []).length;
   u.textContent = "Update data: " + SNAP.diperbarui.slice(11).replace(":", ".") + " WITA" + (bad ? " · ⚠ " + bad + " sumber bermasalah" : "") + (GALAT_API ? " · pembaruan gagal" : "");
   u.className = (bad || GALAT_API) ? "galat" : "";
+  u.title = bad ? (SNAP.galat || []).join("\n") : "";   // arahkan kursor ke tulisan ini untuk melihat sumber yang bermasalah
 }
 
 function renderBanner() {
@@ -374,7 +375,7 @@ const SATUAN_JAM = ' <span class="sat">mm/jam</span>';
 function tabelHujanHariIni() {
   if (!SNAP) return '<span style="color:#5d6f78">' + esc(pesanData()) + '</span>';
   const ks = (kecAktif ? [kecAktif] : adaKec().slice()).map(k => ({ k: k, d: hujanHariIni(C(k)) }));
-  if (!ks.some(x => x.d)) return '<span style="color:#5d6f78">Data hujan per jam belum tersedia. Perbarui Kode.gs ke versi terbaru lalu deploy versi baru.</span>';
+  if (!ks.some(x => x.d)) return '<span style="color:#5d6f78">' + ((SNAP.galat || []).some(g => /hujan/i.test(g)) ? 'Data hujan sementara gagal diambil dari Open-Meteo. Sistem mencoba lagi otomatis pada pembaruan berikutnya (sekitar 1 jam), atau muat ulang halaman beberapa menit lagi.' : 'Data hujan per jam belum tersedia. Perbarui Kode.gs ke versi terbaru lalu deploy versi baru.') + '</span>';
   ks.sort((a, b) => noAliran(a.k) - noAliran(b.k) || a.k.localeCompare(b.k));
   let isi;
   if (kecAktif) {
