@@ -728,7 +728,7 @@ if (document.readyState === "loading") document.addEventListener("DOMContentLoad
     const n = new Date();
     tglEl.textContent = n.toLocaleDateString("id-ID", { timeZone: "Asia/Makassar", weekday: "long", day: "numeric", month: "long", year: "numeric" });
     jamEl.textContent = n.toLocaleTimeString("id-ID", { timeZone: "Asia/Makassar", hour12: false, hour: "2-digit", minute: "2-digit", second: "2-digit" }).replace(/[.:]/g, " : ") + " WITA";
-    utcEl.textContent = dua(n.getUTCHours()) + " : " + dua(n.getUTCMinutes()) + " : " + dua(n.getUTCSeconds());
+    utcEl.textContent = dua(n.getUTCHours()) + " : " + dua(n.getUTCMinutes()) + " : " + dua(n.getUTCSeconds()) + " UTC";
   }
   detik(); setInterval(detik, 1000);
   const tautan = Array.from(document.querySelectorAll("[data-menu]")), menu = Array.from(document.querySelectorAll("#wMenu a"));

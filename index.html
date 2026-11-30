@@ -12,17 +12,17 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-  <link rel="stylesheet" href="style.css?v=54">
+  <link rel="stylesheet" href="style.css?v=55">
 </head>
 <body>
 
 <!-- ============ TAMPILAN WEB: bilah tanggal & menu (tidak ikut JPG/PDF) ============ -->
 <div class="web-only w-top"><div class="w-top-in">
   <span id="wTgl">—</span>
-  <span class="w-wkt">Standar Waktu Indonesia <b class="jam" id="wJam">00 : 00 : 00</b> / <b class="jam" id="wUtc">00 : 00 : 00</b> UTC</span>
+  <span class="w-wkt"><span>Standar Waktu Indonesia</span><b class="jam" id="wJam">00 : 00 : 00 WITA</b><span class="w-sp">/</span><b class="jam" id="wUtc">00 : 00 : 00 UTC</b></span>
 </div></div>
 <nav class="web-only w-nav" aria-label="Menu utama"><div class="w-nav-in">
-  <a class="w-merek" href="#home" data-menu="home"><img src="logo-pemda.png?v=2" alt="Logo Pemerintah Kabupaten Hulu Sungai Utara"><span>Pemerintah Kabupaten<br>Hulu Sungai Utara</span></a>
+  <a class="w-merek" href="#home" data-menu="home"><img src="logo-pemda.png?v=2" alt="Logo Pemerintah Kabupaten Hulu Sungai Utara"></a>
   <div class="w-menu" id="wMenu">
     <a href="#home" data-menu="home" class="aktif">Home</a>
     <a href="#peta" data-menu="peta">Peta</a>
@@ -33,6 +33,7 @@
 </div></nav>
 
 <!-- ============ KOP ============ -->
+<div class="w-herobg">
 <header class="kop" id="home">
   <div class="logo-grup" id="logoKiri"><img class="logo-pemda" src="logo-pemda.png?v=2" alt="Logo Pemerintah Kabupaten Hulu Sungai Utara"></div>
   <div class="judul">
@@ -43,6 +44,7 @@
   </div>
   <div class="logo-grup kanan" id="logoKanan"><img class="logo-bangkit" src="logo-bangkit.png" alt="Logo Bangkit Hulu Sungai Utara"></div>
 </header>
+</div>
 
 <main class="halaman">
 
@@ -142,6 +144,6 @@
 <script src="batas-wilayah.js?v=2"></script>
 <script src="data-modul.js?v=26"></script>
 <script src="jalan-sungai.js"></script>
-<script src="app.js?v=58"></script>
+<script src="app.js?v=59"></script>
 </body>
 </html>
