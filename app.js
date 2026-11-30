@@ -52,24 +52,36 @@ map.getPane("batasWilayah").style.zIndex = 460;
 const kanvasDasar = L.canvas({ pane: "jalanSungai" });
 let ubin = null, janjiDasar = null, dataDasar = null, galatDasar = "";
 
-// ----- nama sungai besar patokan pengukuran (label diletakkan di alur sungai terdekat dari titik acuan) -----
+// ----- nama sungai besar patokan pengukuran -----
 // Tabalong dan Balangan masuk dari hulu (Kab. Tabalong/Balangan) lalu bertemu di sekitar Amuntai menjadi Sungai Negara.
-// Titik acuan bersifat perkiraan; label otomatis ditempelkan ke garis sungai (OSM) terdekat. Ubah lat/lon bila posisi kurang pas.
+// Titik acuan bersifat perkiraan. luar: true = label ditempel ke alur sungai di LUAR batas kabupaten (agar terbaca di atas garis batas);
+// radius = jarak maksimum pencarian alur sungai (derajat). tetap: true = bila alur tidak ditemukan, label tetap diletakkan di titik acuan.
 const SUNGAI_PATOKAN = [
-  { nama: "S. Tabalong", lat: -2.375, lon: 115.285 },
-  { nama: "S. Balangan", lat: -2.425, lon: 115.315 },
-  { nama: "S. Negara",   lat: -2.490, lon: 115.200 }
+  { nama: "S. Tabalong", lat: -2.330, lon: 115.275, luar: true,  radius: 0.12 },
+  { nama: "S. Balangan", lat: -2.435, lon: 115.385, luar: true,  radius: 0.12 },
+  { nama: "S. Negara",   lat: -2.520, lon: 115.200, luar: false, radius: 0.012, tetap: true }   // di bawah nama Kec. Sungai Pandan
 ];
 const lapNamaSungai = L.layerGroup().addTo(map);
+function titikDalamCincin(lat, lon, ring) {
+  let dlm = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const yi = ring[i][0], xi = ring[i][1], yj = ring[j][0], xj = ring[j][1];
+    if (((yi > lat) !== (yj > lat)) && (lon < (xj - xi) * (lat - yi) / (yj - yi) + xi)) dlm = !dlm;
+  }
+  return dlm;
+}
 function pasangNamaSungai(d) {
   lapNamaSungai.clearLayers();
-  const sungai = d.g.filter(x => x[0] === 2);
+  const sungai = d.g.filter(x => x[0] === 2), kab = cincin(fitur("kabupaten")[0]);
   SUNGAI_PATOKAN.forEach(s => {
     let best = null, jarak = 1e9;
     sungai.forEach(x => { for (let i = 0; i < x[1].length; i += 2) {
-      const dy = x[1][i] - s.lat, dx = x[1][i + 1] - s.lon, j = dy * dy + dx * dx;
-      if (j < jarak) { jarak = j; best = [x[1][i], x[1][i + 1]]; } } });
-    if (!best || Math.sqrt(jarak) > 0.06) { console.warn("Nama sungai dilewati (alur tidak ditemukan dekat titik acuan): " + s.nama); return; }
+      const la = x[1][i], lo = x[1][i + 1], dy = la - s.lat, dx = lo - s.lon, j = dy * dy + dx * dx;
+      if (j < jarak && (!s.luar || !titikDalamCincin(la, lo, kab))) { jarak = j; best = [la, lo]; } } });
+    if (!best || Math.sqrt(jarak) > s.radius) {
+      if (s.tetap) best = [s.lat, s.lon];
+      else { console.warn("Nama sungai dilewati (alur tidak ditemukan dekat titik acuan): " + s.nama); return; }
+    }
     L.marker(best, {
       icon: L.divIcon({ className: "kml-label", html: '<div class="lbl-sungai">' + esc(s.nama) + '</div>', iconSize: [1, 1], iconAnchor: [0, 0] }),
       interactive: false, keyboard: false, zIndexOffset: 500
