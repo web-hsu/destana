@@ -19,7 +19,7 @@ let EKSPOR = false;       // true saat membuat gambar JPG (tata letak khusus 2 h
 const URUT_ALIRAN = ["Haur Gading", "Amuntai Utara", "Banjang", "Amuntai Tengah", "Amuntai Selatan", "Sungai Tabukan", "Sungai Pandan", "Babirik", "Danau Panggang", "Paminggir"];
 const noAliran = n => { const i = URUT_ALIRAN.indexOf(n); return i < 0 ? 999 : i; };
 const SKALA_JPG = 2;
-const HAL = [{ l: 1280 }, { l: 1280 }];   // lebar gambar 1 dan 2 sama (samakan dengan style.css); tinggi mengikuti isi masing-masing
+const HAL = [{ l: 1280 }, { l: 1280 }];   // lebar dan tinggi gambar 1 dan 2 sama persis; tinggi (t) diisi saat ekspor = halaman terpanjang
 
 function toast(teks, jenis) {
   const el = $("toast"); el.textContent = teks;
@@ -604,15 +604,15 @@ function fotoHalaman(ukuran) {
     useCORS: true, backgroundColor: "#eef2f1", logging: false, scrollX: 0, scrollY: 0, x: 0, y: 0,
     onclone: doc => doc.querySelectorAll(".bar-aksi,.leaflet-control-zoom,#toast,#modal").forEach(e => { e.style.display = "none"; })
   }).then(cv => {
-    // paksa lebar kanvas persis sama untuk semua halaman (cegah selisih akibat isi yang melebar)
-    const LW = ukuran.l * SKALA_JPG;
+    // paksa lebar dan tinggi kanvas persis sama untuk semua halaman
+    const LW = ukuran.l * SKALA_JPG, LH = tinggi * SKALA_JPG;
     let hasil = cv;
-    if (cv.width !== LW) {
+    if (cv.width !== LW || cv.height !== LH) {
       hasil = document.createElement("canvas");
-      hasil.width = LW; hasil.height = cv.height;
+      hasil.width = LW; hasil.height = LH;
       const g = hasil.getContext("2d");
-      g.fillStyle = "#eef2f1"; g.fillRect(0, 0, LW, cv.height);
-      g.drawImage(cv, 0, 0, cv.width, cv.height, 0, 0, LW, cv.height);
+      g.fillStyle = "#eef2f1"; g.fillRect(0, 0, LW, LH);
+      g.drawImage(cv, 0, 0, Math.min(cv.width, LW), Math.min(cv.height, LH), 0, 0, Math.min(cv.width, LW), Math.min(cv.height, LH));
     }
     return new Promise((ok, gagal) => hasil.toBlob(b => b ? ok(b) : gagal(new Error("gambar kosong")), "image/jpeg", 0.92));
   });
@@ -649,13 +649,22 @@ async function ekspor(jenis) {
   try {
     tutupModal();
     EKSPOR = true; kecAktif = null;            // gambar selalu berisi ringkasan kabupaten
-    body.classList.add("ekspor", "hal1");
+    // ukur dulu tinggi halaman 2, lalu halaman 1; kedua gambar memakai tinggi halaman yang terpanjang
+    const ukurTinggi = () => { body.style.minHeight = ""; return Math.ceil(body.getBoundingClientRect().height); };
+    body.classList.add("ekspor", "hal2");
+    render(); window.scrollTo(0, 0);
+    await jeda(300);
+    const tinggi2 = ukurTinggi();
+    body.classList.replace("hal2", "hal1");
     render(); window.scrollTo(0, 0);
     paskanPeta(false); aturLabel();
     await Promise.race([janjiDasar, jeda(20000)]);   // tunggu jalan dan sungai
     await tungguPeta(8000);
     paskanPeta(false); aturLabel();
     await jeda(300);
+    const tinggi1 = ukurTinggi(), tinggiSama = Math.max(tinggi1, tinggi2);
+    HAL[0].t = HAL[1].t = tinggiSama; body.style.minHeight = tinggiSama + "px";   // footer menempel di dasar halaman yang lebih pendek
+    paskanPeta(false); aturLabel(); await jeda(150);
     const gambar1 = await fotoHalaman(HAL[0]);
     body.classList.replace("hal1", "hal2");
     render();                                  // data bisa diperbarui saat menunggu
@@ -675,7 +684,7 @@ async function ekspor(jenis) {
   } catch (err) {
     console.error(err); toast("Gagal membuat " + (jenis === "pdf" ? "PDF" : "gambar") + ": " + (err && err.message || "kesalahan tidak diketahui"), "err");
   } finally {
-    EKSPOR = false; kecAktif = pilihan;
+    EKSPOR = false; kecAktif = pilihan; HAL[0].t = HAL[1].t = undefined; body.style.minHeight = "";
     body.classList.remove("ekspor", "hal1", "hal2");
     render(); paskanPeta(false); aturLabel(); window.scrollTo(0, posisi);
     btJ.disabled = false; btP.disabled = false; bt.textContent = teks;
