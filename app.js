@@ -719,7 +719,7 @@ function init() {
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 
 
-// ================= TAMPILAN WEB: tanggal/jam, menu, dan penanda menu aktif (tidak dipakai saat ekspor) =================
+// ================= TAMPILAN WEB: tanggal/jam, menu, dan navigasi halaman (tidak dipakai saat ekspor) =================
 (function webMenu() {
   const jamEl = document.getElementById("wJam"), utcEl = document.getElementById("wUtc"), tglEl = document.getElementById("wTgl");
   if (!jamEl) return;
@@ -731,21 +731,34 @@ if (document.readyState === "loading") document.addEventListener("DOMContentLoad
     utcEl.textContent = dua(n.getUTCHours()) + " : " + dua(n.getUTCMinutes()) + " : " + dua(n.getUTCSeconds()) + " UTC";
   }
   detik(); setInterval(detik, 1000);
-  const tautan = Array.from(document.querySelectorAll("[data-menu]")), menu = Array.from(document.querySelectorAll("#wMenu a"));
-  const target = nama => nama === "home" ? null : document.getElementById(nama);
-  function tandai(nama) { menu.forEach(a => a.classList.toggle("aktif", a.dataset.menu === nama)); }
-  tautan.forEach(a => a.addEventListener("click", e => {
-    e.preventDefault();
-    const nama = a.dataset.menu, el = target(nama);
-    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); else window.scrollTo({ top: 0, behavior: "smooth" });
-    tandai(nama);
-  }));
-  function sorot() {
-    if (document.body.classList.contains("ekspor")) return;
-    let aktif = "home";
-    ["peta", "data", "download"].forEach(n => { const el = document.getElementById(n); if (el && el.getBoundingClientRect().top <= 140) aktif = n; });
-    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) aktif = "download";
-    tandai(aktif);
+
+  const HALAMAN = {
+    home:     { judul: "Home" },
+    peta:     { judul: "Peta Tingkat Siaga Banjir", desc: "Tingkat siaga banjir tiap kecamatan, cuaca BMKG, hujan per jam, dan alur sungai utama. Klik kecamatan untuk melihat rincian." },
+    data:     { judul: "Data Prakiraan & Kondisi", desc: "Prakiraan curah hujan, debit sungai, jumlah kecamatan per tingkat, dan kondisi tiap kecamatan dari hulu ke hilir." },
+    download: { judul: "Download Laporan", desc: "Unduh laporan analisis bahaya banjir dalam format JPG, PDF, atau CSV untuk dibagikan dan diarsipkan." }
+  };
+  const menu = Array.from(document.querySelectorAll("#wMenu a")), utama = document.querySelector("main.halaman");
+  const dariHash = () => { const n = (location.hash || "").replace("#", ""); return HALAMAN[n] ? n : "home"; };
+  function tampil(nama) {
+    if (!HALAMAN[nama]) nama = "home";
+    document.body.dataset.view = nama;
+    menu.forEach(a => a.classList.toggle("aktif", a.dataset.menu === nama));
+    document.getElementById("wCrumb").textContent = HALAMAN[nama].judul;
+    document.getElementById("wPageJudul").textContent = HALAMAN[nama].judul;
+    document.getElementById("wPageDesc").textContent = HALAMAN[nama].desc || "";
+    document.title = (nama === "home" ? "" : HALAMAN[nama].judul + " — ") + "DESTANA — Desa Tangguh Bencana, Hulu Sungai Utara";
+    window.scrollTo(0, 0);
+    if (utama) { utama.classList.remove("w-anim"); void utama.offsetWidth; utama.classList.add("w-anim"); }
+    if (nama === "peta") requestAnimationFrame(() => { try { map.invalidateSize(); paskanPeta(false); aturLabel(); } catch (e) {} });
   }
-  window.addEventListener("scroll", sorot, { passive: true }); sorot();
+  document.addEventListener("click", e => {
+    const a = e.target.closest("[data-menu]"); if (!a) return;
+    e.preventDefault();
+    const nama = a.dataset.menu;
+    if (dariHash() !== nama || !location.hash) history.pushState(null, "", nama === "home" ? location.pathname + location.search : "#" + nama);
+    tampil(nama);
+  });
+  window.addEventListener("popstate", () => tampil(dariHash()));
+  tampil(dariHash());
 })();

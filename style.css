@@ -507,3 +507,44 @@ body:not(.ekspor) .kartu,body:not(.ekspor) .kpi-kartu,body:not(.ekspor) .ind{bac
 body:not(.ekspor) .ind{background:linear-gradient(180deg,#e9f0ff 0%,#f7faff 100%)}
 body:not(.ekspor) .kpi-kartu{background:#fff;border-color:#e1e9fb}
 .sek-judul h2{color:#0f2a4a}
+
+
+/* ---- v3: navigasi halaman (Home / Peta / Data / Download) ---- */
+body:not(.ekspor) .halaman{position:relative;max-width:1280px}
+body:not(.ekspor) .halaman.w-anim{animation:wMasuk .38s ease}
+@keyframes wMasuk{from{opacity:0}to{opacity:1}}
+body:not(.ekspor):not([data-view="home"]) .w-herobg{display:none}
+body:not(.ekspor)[data-view="home"] .w-pagebar{display:none!important}
+
+/* halaman aktif: elemen lain disembunyikan (peta disimpan di luar layar agar ukurannya tetap benar) */
+body:not(.ekspor)[data-view="home"] .halaman>*:not(.v-home):not(.v-all):not(.peta-kartu),
+body:not(.ekspor)[data-view="data"] .halaman>*:not(.v-data):not(.v-all):not(.peta-kartu),
+body:not(.ekspor)[data-view="download"] .halaman>*:not(.v-download):not(.v-all):not(.peta-kartu),
+body:not(.ekspor)[data-view="peta"] .halaman>*:not(.v-peta):not(.v-all){display:none!important}
+body:not(.ekspor):not([data-view="peta"]) .halaman>.peta-kartu{position:fixed;left:-30000px;top:0;width:min(1240px,calc(100vw - 40px));visibility:hidden;pointer-events:none}
+
+/* urutan di Home */
+body:not(.ekspor) .banner{order:1} body:not(.ekspor) .indikator{order:2} body:not(.ekspor) .kpi{order:3} body:not(.ekspor) .qa{order:4} body:not(.ekspor) .sumber{order:20}
+
+/* bilah judul halaman (Peta/Data/Download) */
+.w-pagebar{background:linear-gradient(135deg,#0b3a6b 0%,#1246a8 60%,#1d62d6 100%);color:#fff;position:relative;overflow:hidden}
+.w-pagebar::after{content:"";position:absolute;right:-90px;top:-150px;width:420px;height:420px;border-radius:50%;background:rgba(255,255,255,.07)}
+.w-pagebar-in{max-width:1280px;margin:0 auto;padding:30px 20px 34px;position:relative;z-index:1}
+.w-crumb{font-size:13px;color:#c7d8f2;display:flex;gap:8px;align-items:center}
+.w-crumb a{color:#c7d8f2;text-decoration:none}.w-crumb a:hover{color:#fff;text-decoration:underline}
+.w-crumb b{color:#ffd9a8;font-weight:600}
+.w-pagebar h1{margin:10px 0 0;font-size:38px;line-height:1.15;font-weight:800;letter-spacing:-.3px}
+.w-pagebar p{margin:8px 0 0;font-size:15px;color:#dbe8fb;max-width:760px}
+
+/* akses cepat di Home */
+.qa{margin-top:10px}
+.qa-judul h2{margin:0;font-size:30px;font-weight:800;letter-spacing:-.3px;color:#0f2a4a}
+.qa-judul p{margin:6px 0 0;font-size:15px;color:#64748b}
+.qa-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:18px}
+.qa-kartu{display:flex;flex-direction:column;gap:8px;padding:26px 24px;border-radius:20px;background:#fff;border:1px solid #e1e9f5;box-shadow:0 10px 28px rgba(30,64,175,.06);text-decoration:none;color:inherit;transition:transform .18s,box-shadow .18s,border-color .18s}
+.qa-kartu:hover{transform:translateY(-3px);box-shadow:0 16px 34px rgba(30,64,175,.14);border-color:#bcd0f5}
+.qa-ikon{width:54px;height:54px;border-radius:16px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#e6efff,#f3f7ff);color:#1d4ed8}
+.qa-kartu h3{margin:8px 0 0;font-size:19px;font-weight:800;color:#0f2a4a}
+.qa-kartu p{margin:0;font-size:14px;line-height:1.55;color:#475569;flex:1}
+.qa-lanjut{margin-top:6px;font-size:14px;font-weight:700;color:#1d4ed8}
+.dl .dl-grid{margin-top:0}
