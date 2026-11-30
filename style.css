@@ -524,7 +524,7 @@ body:not(.ekspor)[data-view="peta"] .halaman>*:not(.v-peta):not(.v-all){display:
 body:not(.ekspor):not([data-view="peta"]) .halaman>.peta-kartu{position:fixed;left:-30000px;top:0;width:min(1240px,calc(100vw - 40px));visibility:hidden;pointer-events:none}
 
 /* urutan di Home */
-body:not(.ekspor) .banner{order:1} body:not(.ekspor) .indikator{order:2} body:not(.ekspor) .kpi{order:3} body:not(.ekspor) .qa{order:4} body:not(.ekspor) .sumber{order:20}
+body:not(.ekspor) .banner{order:1} body:not(.ekspor) .indikator{order:2} body:not(.ekspor) .cw{order:3} body:not(.ekspor) .kpi{order:4} body:not(.ekspor) .qa{order:5} body:not(.ekspor) .sumber{order:20}
 
 /* bilah judul halaman (Peta/Data/Download) */
 .w-pagebar{background:linear-gradient(135deg,#0b3a6b 0%,#1246a8 60%,#1d62d6 100%);color:#fff;position:relative;overflow:hidden}
@@ -548,3 +548,35 @@ body:not(.ekspor) .banner{order:1} body:not(.ekspor) .indikator{order:2} body:no
 .qa-kartu p{margin:0;font-size:14px;line-height:1.55;color:#475569;flex:1}
 .qa-lanjut{margin-top:6px;font-size:14px;font-weight:700;color:#1d4ed8}
 .dl .dl-grid{margin-top:0}
+
+
+/* ---- prakiraan cuaca per kecamatan (carousel bergerak) ---- */
+.cw{margin-top:8px}
+.cw-kepala{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.cw-kepala h2{margin:0;font-size:38px;line-height:1.1;font-weight:800;letter-spacing:-.4px;color:#0f2a4a}
+.cw-aksi{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.cw-tab{padding:10px 20px;border-radius:10px;border:1px solid #dbe3ee;background:#fff;color:#334155;font-size:15px;font-weight:500;cursor:pointer;transition:all .15s}
+.cw-tab:hover{border-color:#93b2ee;color:#1d4ed8}
+.cw-tab.aktif{background:#dbe7ff;border-color:#5b8def;color:#1d4ed8;font-weight:700}
+.cw-semua{margin-left:6px;font-size:15px;font-weight:700;color:#1d4ed8;text-decoration:none;white-space:nowrap}
+.cw-semua:hover{text-decoration:underline}
+.cw-sub{margin:8px 0 22px;font-size:15px;color:#64748b}
+.cw-wadah{position:relative}
+.cw-viewport{overflow:hidden;padding:6px 2px 14px}
+.cw-track{display:flex;gap:18px;position:relative;will-change:transform}
+.cw-track.geser{transition:transform .7s cubic-bezier(.4,0,.2,1)}
+.cw-kartu{flex:0 0 calc((100% - 4 * 18px) / 5);min-width:0;position:relative;overflow:hidden;text-align:center;padding:22px 12px 24px;border-radius:22px;border:1px solid #d9e5f7;
+  background:linear-gradient(180deg,#e2e8fc 0%,#ecf4fd 50%,#f1f9fd 100%);box-shadow:0 8px 22px rgba(30,64,175,.07)}
+.cw-kartu::after{content:"";position:absolute;right:-60px;bottom:-70px;width:170px;height:170px;border-radius:50%;border:1.5px solid rgba(255,255,255,.75);pointer-events:none}
+.cw-kartu::before{content:"";position:absolute;right:-28px;bottom:-40px;width:110px;height:110px;border-radius:50%;border:1.5px solid rgba(255,255,255,.55);pointer-events:none}
+.cw-nama{font-size:19px;font-weight:800;color:#0f172a;position:relative;z-index:1}
+.cw-waktu{margin-top:4px;font-size:14px;color:#64748b;position:relative;z-index:1}
+.cw-ikon{height:78px;margin:14px 0 8px;display:flex;align-items:center;justify-content:center;position:relative;z-index:1}
+.cw-ikon svg{width:96px;height:78px}
+.cw-suhu{font-size:40px;line-height:1.1;font-weight:800;color:#0f172a;position:relative;z-index:1;white-space:nowrap}
+.cw-suhu.rentang{font-size:32px}
+.cw-ket{margin-top:14px;font-size:15px;font-weight:600;color:#1e293b;position:relative;z-index:1}
+.cw-sm{margin-top:4px;font-size:12.5px;color:#64748b;position:relative;z-index:1}
+.cw-pnl{position:absolute;top:50%;transform:translateY(-50%);width:42px;height:42px;border-radius:50%;border:1px solid #d6dfec;background:#fff;color:#0f172a;font-size:26px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 14px rgba(15,42,74,.12);z-index:3;padding:0 0 3px}
+.cw-pnl:hover{border-color:#5b8def;color:#1d4ed8}
+.cw-pnl.kiri{left:-21px}.cw-pnl.kanan{right:-21px}

@@ -19,6 +19,7 @@ let EKSPOR = false;       // true saat membuat gambar JPG (tata letak khusus 2 h
 const URUT_ALIRAN = ["Haur Gading", "Amuntai Utara", "Banjang", "Amuntai Tengah", "Amuntai Selatan", "Sungai Tabukan", "Sungai Pandan", "Babirik", "Danau Panggang", "Paminggir"];
 const noAliran = n => { const i = URUT_ALIRAN.indexOf(n); return i < 0 ? 999 : i; };
 const SKALA_JPG = 2;
+var CW = { mode: "kini", idx: 0, n: 0, jeda: false, sig: "", reset: null };   // keadaan carousel cuaca (halaman Home)
 const HAL = [{ l: 1280 }, { l: 1280 }];   // lebar dan tinggi gambar 1 dan 2 sama persis; tinggi (t) diisi saat ekspor = halaman terpanjang
 
 function toast(teks, jenis) {
@@ -283,7 +284,7 @@ function pilihKecamatan(n) {
 // ================= RENDER =================
 function render() {
   renderKop(); renderBanner(); renderKPI(); renderIndikator(); renderOverlay(); renderPetaUpdate();
-  renderTabel(); renderHujan(); renderDebit(); renderJam(); renderSumber();
+  renderTabel(); renderHujan(); renderDebit(); renderJam(); renderSumber(); renderCuacaHome();
 }
 
 function pesanData() {
@@ -719,6 +720,94 @@ function init() {
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 
 
+// ================= TAMPILAN WEB: prakiraan cuaca per kecamatan (carousel bergerak, halaman Home) =================
+function ikonCuaca(c, malam) {
+  const s = String(c || "").toLowerCase(), aw = "#5f8299";
+  const awan = (tx, ty, sc, isi) => '<path transform="translate(' + tx + " " + ty + ") scale(" + sc + ')" d="M10 38h36a11.5 11.5 0 0 0 1.5-22.9A16 16 0 0 0 17 19.5 9.5 9.5 0 0 0 10 38z" fill="' + isi + '" stroke="' + aw + '" stroke-width="' + (2 / sc).toFixed(2) + '" stroke-linejoin="round"/>';
+  const matahari = (cx, cy, r) => {
+    let g = "";
+    for (let i = 0; i < 8; i++) { const t = i * Math.PI / 4, co = Math.cos(t), si = Math.sin(t);
+      g += '<line x1="' + (cx + (r + 5) * co).toFixed(1) + '" y1="' + (cy + (r + 5) * si).toFixed(1) + '" x2="' + (cx + (r + 11) * co).toFixed(1) + '" y2="' + (cy + (r + 11) * si).toFixed(1) + '" stroke="' + aw + '" stroke-width="2" stroke-linecap="round"/>'; }
+    return g + '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="#ffc61a" stroke="#e29a00" stroke-width="2"/>';
+  };
+  const bulan = (tx, ty, sc) => '<g transform="translate(' + tx + " " + ty + ") scale(" + sc + ')"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" fill="#dfe3f6" stroke="#5f6f9c" stroke-width="' + (2 / sc).toFixed(2) + '" stroke-linejoin="round"/></g>';
+  const tetes = '<path d="M30 56l-3 9M42 56l-3 9M54 56l-3 9M66 56l-3 9" stroke="' + aw + '" stroke-width="2" stroke-linecap="round"/>';
+  let g;
+  if (/petir/.test(s)) g = awan(18, 10, 1, "#cfd9ee") + '<path d="M50 50l-9 13h6l-3 10 11-14h-6z" fill="#ffc61a" stroke="#d98f00" stroke-width="1.6" stroke-linejoin="round"/>';
+  else if (/hujan/.test(s)) g = awan(18, 8, 1, "#d3f0ee") + tetes;
+  else if (/kabut|asap|kabur/.test(s)) g = awan(18, 6, 1, "#d3f0ee") + '<path d="M24 56h48M32 63h40M26 70h38" stroke="' + aw + '" stroke-width="2" stroke-linecap="round"/>';
+  else if (/tebal/.test(s)) g = awan(32, 4, .85, "#c9d6ec") + awan(10, 20, 1, "#d3f0ee");
+  else if (/cerah berawan/.test(s)) g = (malam ? bulan(12, 2, 1.9) : matahari(36, 30, 11)) + awan(20, 22, .95, "#d3f0ee");
+  else if (/berawan/.test(s)) g = awan(18, 16, 1, "#d3f0ee");
+  else if (/cerah/.test(s)) g = malam ? bulan(18, 6, 2.5) : matahari(48, 39, 14);
+  else g = awan(18, 16, 1, "#d3f0ee");
+  return '<svg viewBox="0 0 96 78" aria-hidden="true">' + g + "</svg>";
+}
+
+function renderCuacaHome() {
+  const track = $("cwTrack"); if (!track) return;
+  const judul = { kini: "Cuaca Saat Ini", "0": "Cuaca Hari Ini", "1": "Cuaca Besok", "2": "Cuaca Lusa" };
+  $("cwJudul").textContent = judul[CW.mode];
+  document.querySelectorAll(".cw-tab").forEach(b => b.classList.toggle("aktif", b.dataset.cw === String(CW.mode)));
+  const pnl = on => { $("cwKiri").hidden = !on; $("cwKanan").hidden = !on; };
+  if (!SNAP) { track.innerHTML = '<div class="kosong" style="flex:1">' + esc(pesanData()) + "</div>"; CW.sig = ""; CW.n = 0; track.style.transform = ""; pnl(false); return; }
+  const hh = w => String(w || "").slice(11, 16).replace(":", "."), malam = w => { const j = +String(w || "").slice(11, 13); return j >= 18 || j < 6; };
+  const tgl = d => new Date(d + "T00:00:00Z").toLocaleDateString("id-ID", { timeZone: "UTC", weekday: "long", day: "numeric", month: "short" });
+  const target = CW.mode === "kini" ? null : geserHari(tglWITA(0), Number(CW.mode));
+  const kartu = adaKec().slice().sort((a, b) => noAliran(a) - noAliran(b) || a.localeCompare(b)).map(k => {
+    const cu = C(k).cuaca; if (!cu) return "";
+    let waktu, ikon, suhu, ket, sm, rentang = "";
+    if (!target) {
+      waktu = hh(cu.w) + " WITA"; ikon = ikonCuaca(cu.c, malam(cu.w)); suhu = Math.round(cu.t) + " °C"; ket = cu.c;
+      sm = (cu.hu != null ? cu.hu + "% kelembapan" : "") + (cu.ws != null ? " · " + fx(cu.ws, 1) + " km/jam" : "");
+    } else {
+      const x = (cu.hr || []).find(q => q.d === target); if (!x) return "";
+      waktu = tgl(x.d); ikon = ikonCuaca(x.c, false); rentang = " rentang";
+      suhu = Math.round(x.tmin) + "–" + Math.round(x.tmax) + " °C"; ket = x.c; sm = "Cuaca terberat hari itu";
+    }
+    return '<div class="cw-kartu"><div class="cw-nama">' + esc(k) + '</div><div class="cw-waktu">' + esc(waktu) + '</div><div class="cw-ikon">' + ikon +
+           '</div><div class="cw-suhu' + rentang + '">' + esc(suhu) + '</div><div class="cw-ket">' + esc(ket) + '</div><div class="cw-sm">' + esc(sm) + "</div></div>";
+  }).filter(Boolean);
+  if (!kartu.length) { track.innerHTML = '<div class="kosong" style="flex:1">' + (target ? "Prakiraan harian belum tersedia. Perbarui Kode.gs ke versi terbaru lalu deploy versi baru." : "Data cuaca belum tersedia.") + "</div>"; CW.sig = ""; CW.n = 0; track.style.transform = ""; pnl(false); return; }
+  const banyak = kartu.length > 5, html = kartu.join("") + (banyak ? kartu.slice(0, 5).join("") : "");   // salinan 5 kartu pertama agar putarannya mulus
+  pnl(banyak);
+  if (html === CW.sig) return;
+  CW.sig = html; CW.n = kartu.length; CW.idx = 0; track.innerHTML = html; cwTerap(false);
+}
+function cwTerap(anim) {
+  const t = $("cwTrack"); if (!t) return;
+  const el = t.children[CW.idx];
+  t.classList.toggle("geser", !!anim);
+  t.style.transform = el && CW.n > 5 ? "translateX(" + (-el.offsetLeft) + "px)" : "";
+}
+function cwLanjut() {
+  if (CW.n <= 5) return;
+  if (CW.idx >= CW.n) { CW.idx = 0; cwTerap(false); void $("cwTrack").offsetWidth; }
+  CW.idx++; cwTerap(true);
+  if (CW.idx >= CW.n) { clearTimeout(CW.reset); CW.reset = setTimeout(() => { CW.idx = 0; cwTerap(false); }, 760); }
+}
+function cwMundur() {
+  if (CW.n <= 5) return;
+  if (CW.idx <= 0) { CW.idx = CW.n; cwTerap(false); void $("cwTrack").offsetWidth; }
+  CW.idx--; cwTerap(true);
+}
+(function cwPasang() {
+  const wadah = $("cwWadah"); if (!wadah) return;
+  $("cwKanan").addEventListener("click", cwLanjut);
+  $("cwKiri").addEventListener("click", cwMundur);
+  wadah.addEventListener("mouseenter", () => { CW.jeda = true; });
+  wadah.addEventListener("mouseleave", () => { CW.jeda = false; });
+  document.addEventListener("click", e => {
+    const b = e.target.closest("[data-cw]"); if (!b) return;
+    CW.mode = b.dataset.cw === "kini" ? "kini" : Number(b.dataset.cw); CW.sig = ""; renderCuacaHome();
+  });
+  window.addEventListener("resize", () => cwTerap(false));
+  setInterval(() => {
+    if (CW.jeda || document.hidden || document.body.classList.contains("ekspor") || document.body.dataset.view !== "home") return;
+    cwLanjut();
+  }, 3400);
+})();
+
 // ================= TAMPILAN WEB: tanggal/jam, menu, dan navigasi halaman (tidak dipakai saat ekspor) =================
 (function webMenu() {
   const jamEl = document.getElementById("wJam"), utcEl = document.getElementById("wUtc"), tglEl = document.getElementById("wTgl");
@@ -750,6 +839,7 @@ if (document.readyState === "loading") document.addEventListener("DOMContentLoad
     document.title = (nama === "home" ? "" : HALAMAN[nama].judul + " — ") + "DESTANA — Desa Tangguh Bencana, Hulu Sungai Utara";
     window.scrollTo(0, 0);
     if (utama) { utama.classList.remove("w-anim"); void utama.offsetWidth; utama.classList.add("w-anim"); }
+    if (nama === "home") requestAnimationFrame(() => cwTerap(false));
     if (nama === "peta") requestAnimationFrame(() => { try { map.invalidateSize(); paskanPeta(false); aturLabel(); } catch (e) {} });
   }
   document.addEventListener("click", e => {

@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-  <link rel="stylesheet" href="style.css?v=56">
+  <link rel="stylesheet" href="style.css?v=57">
 </head>
 <body>
 
@@ -101,6 +101,26 @@
   <!-- sumber & catatan -->
   <section class="sumber v-all" id="sumber"></section>
 
+  <!-- ============ TAMPILAN WEB: prakiraan cuaca per kecamatan bergerak (tidak ikut JPG/PDF) ============ -->
+  <section class="web-only cw v-home">
+    <div class="cw-kepala">
+      <h2 id="cwJudul">Cuaca Saat Ini</h2>
+      <div class="cw-aksi">
+        <button type="button" class="cw-tab aktif" data-cw="kini">Saat ini</button>
+        <button type="button" class="cw-tab" data-cw="0">Hari ini</button>
+        <button type="button" class="cw-tab" data-cw="1">Besok</button>
+        <button type="button" class="cw-tab" data-cw="2">Lusa</button>
+        <a class="cw-semua" href="#data" data-menu="data">Lihat Semuanya <span aria-hidden="true">&rarr;</span></a>
+      </div>
+    </div>
+    <p class="cw-sub">Prakiraan cuaca BMKG tiap kecamatan, diurutkan dari hulu ke hilir.</p>
+    <div class="cw-wadah" id="cwWadah">
+      <button type="button" class="cw-pnl kiri" id="cwKiri" aria-label="Sebelumnya">&#8249;</button>
+      <div class="cw-viewport" id="cwViewport"><div class="cw-track" id="cwTrack"></div></div>
+      <button type="button" class="cw-pnl kanan" id="cwKanan" aria-label="Berikutnya">&#8250;</button>
+    </div>
+  </section>
+
   <!-- ============ TAMPILAN WEB: akses cepat di Home (tidak ikut JPG/PDF) ============ -->
   <section class="web-only qa v-home">
     <div class="qa-judul"><h2>Menu Utama</h2><p>Pilih informasi yang ingin Anda lihat.</p></div>
@@ -169,6 +189,6 @@
 <script src="batas-wilayah.js?v=2"></script>
 <script src="data-modul.js?v=26"></script>
 <script src="jalan-sungai.js"></script>
-<script src="app.js?v=60"></script>
+<script src="app.js?v=61"></script>
 </body>
 </html>
