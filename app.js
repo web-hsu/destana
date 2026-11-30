@@ -52,6 +52,30 @@ map.getPane("batasWilayah").style.zIndex = 460;
 const kanvasDasar = L.canvas({ pane: "jalanSungai" });
 let ubin = null, janjiDasar = null, dataDasar = null, galatDasar = "";
 
+// ----- nama sungai besar patokan pengukuran (label diletakkan di alur sungai terdekat dari titik acuan) -----
+// Tabalong dan Balangan masuk dari hulu (Kab. Tabalong/Balangan) lalu bertemu di sekitar Amuntai menjadi Sungai Negara.
+// Titik acuan bersifat perkiraan; label otomatis ditempelkan ke garis sungai (OSM) terdekat. Ubah lat/lon bila posisi kurang pas.
+const SUNGAI_PATOKAN = [
+  { nama: "S. Tabalong", lat: -2.375, lon: 115.285 },
+  { nama: "S. Balangan", lat: -2.425, lon: 115.315 },
+  { nama: "S. Negara",   lat: -2.490, lon: 115.200 }
+];
+const lapNamaSungai = L.layerGroup().addTo(map);
+function pasangNamaSungai(d) {
+  lapNamaSungai.clearLayers();
+  const sungai = d.g.filter(x => x[0] === 2);
+  SUNGAI_PATOKAN.forEach(s => {
+    let best = null, jarak = 1e9;
+    sungai.forEach(x => { for (let i = 0; i < x[1].length; i += 2) {
+      const dy = x[1][i] - s.lat, dx = x[1][i + 1] - s.lon, j = dy * dy + dx * dx;
+      if (j < jarak) { jarak = j; best = [x[1][i], x[1][i + 1]]; } } });
+    if (!best || Math.sqrt(jarak) > 0.06) { console.warn("Nama sungai dilewati (alur tidak ditemukan dekat titik acuan): " + s.nama); return; }
+    L.marker(best, {
+      icon: L.divIcon({ className: "kml-label", html: '<div class="lbl-sungai">' + esc(s.nama) + '</div>', iconSize: [1, 1], iconAnchor: [0, 0] }),
+      interactive: false, keyboard: false, zIndexOffset: 500
+    }).addTo(lapNamaSungai);
+  });
+}
 const dasarSah = d => !!(d && Array.isArray(d.g) && d.g.length);
 function gambarDasar(d) {
   [3, 2].forEach(jenis => {   // hanya sungai; jalan (jenis 0 dan 1) tidak digambar
@@ -59,6 +83,7 @@ function gambarDasar(d) {
     if (garis.length) L.polyline(garis, Object.assign({ renderer: kanvasDasar, pane: "jalanSungai", interactive: false }, GAYA_DASAR[jenis])).addTo(map);
   });
   dataDasar = d;
+  pasangNamaSungai(d);
 }
 // ringkas jawaban Overpass agar muat disimpan di browser
 function ringkasDasar(j) {
