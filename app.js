@@ -313,7 +313,7 @@ function renderBanner() {
   el.innerHTML = '<span class="chip">' + esc(r.tertinggi.toUpperCase()) + '</span>' +
     '<div><b>Tingkat siaga tertinggi di kabupaten: ' + esc(r.tertinggi) + '</b><span class="k">' + (t ? esc(t.n) + " · skor risiko " + t.skor + " dari 100" : "") + '</span></div>' +
     '<div class="ket">TMA terukur (≤ 48 jam): ' + nTma + ' dari ' + ks.length + ' kecamatan.' +
-    (nTma < ks.length ? " Tanpa TMA terukur, status dinilai dari hujan dan debit model (maksimal Siaga)." : "") + '</div>';
+    (nTma < ks.length ? " Tanpa TMA terukur, status dinilai dari hujan dan debit model (maksimal Waspada)." : "") + '</div>';
 }
 
 function renderKPI() {
