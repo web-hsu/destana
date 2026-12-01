@@ -45,7 +45,7 @@ function toast(teks, jenis) {
 }
 function render() {}
 // dipanggil kirimForm() setelah simpan berhasil: kosongkan isian pembacaan, nama petugas dan PIN dipertahankan
-function tutupModal() { setTimeout(() => { const f = document.querySelector("form[data-form]"); if (f) { ["cm", "waktu", "catatan"].forEach(n => { if (f.elements[n]) f.elements[n].value = ""; }); if (f.elements.cm) f.elements.cm.focus(); } }, 0); }
+function tutupModal() { setTimeout(() => { const f = document.querySelector("form[data-form]"); if (f) { ["m", "cm", "waktu", "catatan"].forEach(n => { if (f.elements[n]) f.elements[n].value = ""; }); if (f.elements.m) f.elements.m.focus(); } }, 0); }
 </script>
 <script src="../data-modul.js?v=26"></script>
 <script>
@@ -59,7 +59,7 @@ function tutupModal() { setTimeout(() => { const f = document.querySelector("for
   // nama petugas dan PIN tidak lagi diisi; nilai tersembunyi ini hanya agar kirimForm() di data-modul.js tetap berjalan
   const akhir = '<input type="hidden" name="petugas" value="Petugas pos duga"><input type="hidden" name="pin" value="-">';
   area.innerHTML = '<form class="form-banjir" data-form="tma">' + kec +
-    '<div class="baris2"><label>TMA (cm)<input name="cm" type="number" step="1" min="-100" max="3000" required inputmode="numeric"></label>' +
+    '<div class="baris2"><label>TMA (meter)<input name="m" type="text" required inputmode="decimal" autocomplete="off" placeholder="contoh: 1,50"></label><input type="hidden" name="cm">' +
     '<label>Tren<select name="tren"><option value="naik">Naik</option><option value="tetap" selected>Tetap</option><option value="turun">Turun</option></select></label></div>' +
     '<label>Waktu bacaan WITA (kosongkan = sekarang)<input name="waktu" type="datetime-local"></label>' +
     '<label>Nama pos duga (opsional)<input name="pos" maxlength="80"></label>' +
@@ -68,9 +68,5 @@ function tutupModal() { setTimeout(() => { const f = document.querySelector("for
   document.addEventListener("submit", e => {
     const f = e.target.closest("form[data-form]"); if (!f) return;
     e.preventDefault();
-    try { kirimForm(f); } catch (err) { console.error(err); toast("Gagal mengirim: " + (err && err.message || "kesalahan tidak diketahui"), "err"); }
-  });
-})();
-</script>
-</body>
-</html>
+    // petugas mengisi meter (koma atau titik); data dikirim ke server dalam cm
+    const teks = f.elements.m.value.trim().replace(",", "."
