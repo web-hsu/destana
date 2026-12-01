@@ -405,7 +405,7 @@ function renderOverlay() {
   const cu = k => C(k) && C(k).cuaca;
   const dari = sel ? [sel.cuaca].filter(Boolean) : ks.map(cu).filter(Boolean);
   let cuaca;
-  if (!dari.length) cuaca = '<div class="ov-isi" style="color:#5d6f78">' + (SNAP ? "Prakiraan BMKG belum tersedia." : esc(pesanData())) + '</div>';
+  if (!dari.length) cuaca = '<div class="ov-isi" style="color:#5d6f78">' + (SNAP ? "Data cuaca belum tersedia." : esc(pesanData())) + '</div>';
   else {
     const t = rataA(dari.map(x => x.t)), hu = rataA(dari.map(x => x.hu)), ws = rataA(dari.map(x => x.ws));
     const kond = sel ? sel.cuaca.c : modus(dari.map(x => x.c)), hujan = dari.filter(x => /hujan|petir/i.test(x.c || "")).length;
@@ -414,7 +414,7 @@ function renderOverlay() {
       '<div class="cuaca-baris"><span><b>' + fx(hu, 0) + '%</b>kelembapan</span><span><b>' + fx(ws, 1) + '</b>km/jam angin</span><span><b>' +
       (sel ? fx(sel.hujan && sel.hujan.ini, 1) : fx(rataA(ks.map(k => C(k).hujan && C(k).hujan.ini)), 1)) + '</b>mm hujan hari ini</span></div></div>';
   }
-  $("ovCuaca").innerHTML = '<div class="ov-judul">Cuaca · ' + (kecAktif ? esc(kecAktif) : "Kabupaten HSU") + '<small>BMKG</small></div>' + cuaca;
+  $("ovCuaca").innerHTML = '<div class="ov-judul">Cuaca · ' + (kecAktif ? esc(kecAktif) : "Kabupaten HSU") + '<small>Open-Meteo · real time</small></div>' + cuaca;
 
   // --- hujan hari ini per kecamatan: lama dan curah hujan ---
   $("ovRekom").innerHTML = '<div class="ov-judul">Hujan Hari Ini per Kecamatan<small>sudah &amp; sedang terjadi</small></div><div class="ov-isi">' + tabelHujanHariIni() + '</div>';
@@ -443,7 +443,7 @@ function renderTabel() {
       '<td class="c"><span class="lencana lv' + lv + '">' + esc(c.skor.status) + '</span></td></tr>';
   }).join("");
   const r = SNAP.ringkas, mx = f => { const v = ks.map(k => f(C(k))).filter(x => x != null && !isNaN(x)); return v.length ? Math.max.apply(null, v) : null; };
-  el.innerHTML = '<table class="tb"><colgroup><col style="width:14%"><col style="width:14%"><col style="width:9%"><col style="width:10%"><col style="width:12%"><col style="width:11%"><col style="width:7%"><col style="width:12%"><col style="width:11%"></colgroup><thead><tr><th class="t">Kecamatan</th><th class="t">Cuaca (BMKG)</th><th>Hujan 1 jam</th><th>Hujan 24 jam</th><th>Hujan 3 hari ke depan</th><th>Debit</th><th>TMA</th><th class="c">Skor</th><th class="c">Status</th></tr></thead><tbody>' + baris +
+  el.innerHTML = '<table class="tb"><colgroup><col style="width:14%"><col style="width:14%"><col style="width:9%"><col style="width:10%"><col style="width:12%"><col style="width:11%"><col style="width:7%"><col style="width:12%"><col style="width:11%"></colgroup><thead><tr><th class="t">Kecamatan</th><th class="t">Cuaca</th><th>Hujan 1 jam</th><th>Hujan 24 jam</th><th>Hujan 3 hari ke depan</th><th>Debit</th><th>TMA</th><th class="c">Skor</th><th class="c">Status</th></tr></thead><tbody>' + baris +
     '</tbody><tfoot><tr><td>Kabupaten</td><td class="t"></td><td>' + fx(rataA(ks.map(k => C(k).hujan && C(k).hujan.jam1)), 1) + '</td><td>' + fx(rataA(ks.map(k => C(k).hujan && C(k).hujan.jam24)), 1) + '</td><td>' + fx(rataA(ks.map(k => C(k).hujan && C(k).hujan.h3)), 1) + '</td>' +
     '<td>' + fx(mx(c => c.debit && c.debit.now), 1) + '</td><td>' + fx(mx(c => c.tma && c.tma.valid ? c.tma.cm : null), 0) + '</td><td></td><td></td></tr></tfoot></table>' +
     '<p class="sm-muted" style="margin:8px 2px 0">Satuan: hujan mm, debit m³/s, TMA cm (TMA opsional, diinput petugas). Baris Kabupaten: rata-rata untuk hujan, nilai tertinggi untuk debit dan TMA. Urut dari wilayah hulu ke hilir.</p>';
@@ -457,7 +457,7 @@ const hariSingkat = d => new Date(d + "T00:00:00").toLocaleDateString("id-ID", {
 function svgBatang(items, opsi) {
   const W = 560, H = 240, L = 40, R = 8, T = 24, B = 42, n = items.length, tinggi = H - T - B;
   const mk = nice(Math.max(opsi.min || 1, Math.max.apply(null, items.map(i => i.v)) * 1.08));
-  const bw = (W - L - R) / n, warna = { lalu: "#9fb3bd", ini: "#0b4a6f", depan: "#3b8fc4" };
+  const bw = (W - L - R) / n, warna = { lalu: "#9fb3bd", ini: "#0b4a6f", depan: "#3b8fc4", model: "#a9cbe3" };
   let s = '<svg class="gf" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(opsi.label) + '">';
   [0, .5, 1].forEach(f => { const y = T + tinggi * (1 - f); s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y + '" y2="' + y + '" stroke="#e1e8e6"/><text x="' + (L - 5) + '" y="' + (y + 4) + '" font-size="11" fill="#5d6f78" text-anchor="end">' + fmtN(mk * f, mk < 10 ? 1 : 0) + '</text>'; });
   if (opsi.garis && opsi.garis < mk) { const y = T + tinggi * (1 - opsi.garis / mk); s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y + '" y2="' + y + '" stroke="#d92d27" stroke-dasharray="5 4"/><text x="' + (W - R) + '" y="' + (y - 4) + '" font-size="10.5" fill="#d92d27" text-anchor="end">' + esc(opsi.garisLabel) + '</text>'; }
@@ -479,11 +479,17 @@ function renderHujan() {
   if (sel && sel.hujan) seri = sel.hujan.harian.map(x => ({ d: x.d, v: x.mm }));
   else { const per = {}; adaKec().forEach(k => (C(k).hujan ? C(k).hujan.harian : []).forEach(x => (per[x.d] = per[x.d] || []).push(x.mm))); seri = Object.keys(per).sort().map(d => ({ d: d, v: rataA(per[d]) })); }
   if (!seri.length) { el.innerHTML = judul + '<div class="kosong">Data hujan belum tersedia.</div>'; return; }
-  seri.forEach(x => { x.k = x.d < hariIni ? "lalu" : x.d === hariIni ? "ini" : "depan"; });
+  // hari setelah hari ini: prakiraan BMKG (jangkauan sekitar 3 hari); di luar jangkauan BMKG tetap memakai model Open-Meteo
+  const prak = {}; (sel ? [sel] : adaKec().map(k => C(k))).forEach(c => ((c.hujan && c.hujan.prak) || []).forEach(x => (prak[x.d] = prak[x.d] || []).push(x.mm)));
+  let adaModel = false, adaBmkg = false;
+  seri.forEach(x => {
+    x.k = x.d < hariIni ? "lalu" : x.d === hariIni ? "ini" : "depan";
+    if (x.d > hariIni) { if (prak[x.d]) { x.v = rataA(prak[x.d]); adaBmkg = true; } else { x.k = "model"; adaModel = true; } }
+  });
   const mx = seri.reduce((m, x) => x.v > m.v ? x : m, seri[0]);
   el.innerHTML = judul + svgBatang(seri, { label: "Curah hujan harian", dec: 1, min: 20, garis: 50, garisLabel: "lebat 50 mm/hari" }) +
-    '<div class="gf-legenda"><span><i style="background:#9fb3bd"></i>Beberapa hari lalu</span><span><i style="background:#0b4a6f"></i>Hari ini</span><span><i style="background:#3b8fc4"></i>Prakiraan</span></div>' +
-    '<p class="catatan-kecil">Hari dengan hujan tertinggi: ' + esc(hariSingkat(mx.d)) + " " + tglPendek(mx.d) + " (" + fmtN(mx.v, 1) + " mm). Sumber: model Open-Meteo di titik tengah kecamatan; garis merah = batas hujan lebat BMKG per hari.</p>";
+    '<div class="gf-legenda"><span><i style="background:#9fb3bd"></i>Beberapa hari lalu</span><span><i style="background:#0b4a6f"></i>Hari ini</span><span><i style="background:#3b8fc4"></i>Prakiraan BMKG</span>' + (adaModel ? '<span><i style="background:#a9cbe3"></i>Model Open-Meteo</span>' : "") + '</div>' +
+    '<p class="catatan-kecil">Hari dengan hujan tertinggi: ' + esc(hariSingkat(mx.d)) + " " + tglPendek(mx.d) + " (" + fmtN(mx.v, 1) + " mm). Sumber: curah hujan hari lalu dan hari ini dari Open-Meteo; prakiraan hari berikutnya dari BMKG" + (adaModel ? " (hari di luar jangkauan BMKG memakai model Open-Meteo)" : "") + "; garis merah = batas hujan lebat BMKG per hari.</p>";
 }
 
 function renderJam() {
@@ -509,7 +515,7 @@ function renderJam() {
   const xi = L + iIni * bw + bw / 2;
   s += '<line x1="' + xi + '" x2="' + xi + '" y1="' + T + '" y2="' + (T + tinggi) + '" stroke="#d97400" stroke-width="1.6" stroke-dasharray="4 3"/><text x="' + xi + '" y="' + (T - 6) + '" font-size="13" font-weight="800" fill="#d97400" text-anchor="middle">sekarang</text></svg>';
   const t24 = seri.slice(0, iIni + 1).reduce((a, b) => a + (b || 0), 0), d24 = seri.slice(iIni + 1).reduce((a, b) => a + (b || 0), 0);
-  el.innerHTML = judul + s + '<div class="jam-kaki"><span><i style="background:#9fb3bd"></i>24 jam terakhir: ' + fmtN(t24, 1) + ' mm</span><span><i style="background:#3b8fc4"></i>24 jam ke depan: ' + fmtN(d24, 1) + ' mm</span><span class="jam-cat">Estimasi model Open-Meteo, bukan alat penakar hujan</span></div>';
+  el.innerHTML = judul + s + '<div class="jam-kaki"><span><i style="background:#9fb3bd"></i>24 jam terakhir: ' + fmtN(t24, 1) + ' mm</span><span><i style="background:#3b8fc4"></i>24 jam ke depan: ' + fmtN(d24, 1) + ' mm</span><span class="jam-cat">24 jam terakhir: Open-Meteo (bukan alat penakar hujan); 24 jam ke depan: prakiraan BMKG</span></div>';
 }
 
 function geserHari(tgl, n) { const t = new Date(tgl + "T00:00:00Z"); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); }
@@ -553,7 +559,7 @@ function renderDebit() {
 // ================= SUMBER & KAKI =================
 function renderSumber() {
   $("sumber").innerHTML =
-    '<p><b style="display:inline">Sumber:</b> prakiraan cuaca BMKG (semua kecamatan); curah hujan terkini, 24/72 jam terakhir, dan prakiraan dari Open-Meteo; debit sungai GloFAS (model); tinggi muka air (opsional) diinput petugas. Semua data direkam tiap jam di Google Sheet DESTANA sebagai riwayat.</p>' +
+    '<p><b style="display:inline">Sumber:</b> cuaca saat ini, curah hujan terkini (1/24/72 jam), dan status hujan dari Open-Meteo (real time); prakiraan cuaca dan prakiraan curah hujan dari BMKG; debit sungai GloFAS (model); tinggi muka air (opsional) diinput petugas. Semua data direkam tiap jam di Google Sheet DESTANA sebagai riwayat.</p>' +
     '<p>Aplikasi ini alat bantu pemantauan, bukan pengganti peringatan resmi BPBD, BMKG, dan BWS.</p>';
   $("dibuka").textContent = new Date().toLocaleString("id-ID", { timeZone: "Asia/Makassar" }).replace(",", "") + " · v36";
 }
@@ -823,7 +829,7 @@ function cwMundur() {
 
   const HALAMAN = {
     home:     { judul: "Home" },
-    peta:     { judul: "Peta Tingkat Siaga Banjir", desc: "Tingkat siaga banjir tiap kecamatan, cuaca BMKG, hujan per jam, dan alur sungai utama. Klik kecamatan untuk melihat rincian." },
+    peta:     { judul: "Peta Tingkat Siaga Banjir", desc: "Tingkat siaga banjir tiap kecamatan, cuaca saat ini, hujan per jam, dan alur sungai utama. Klik kecamatan untuk melihat rincian." },
     data:     { judul: "Data Prakiraan & Kondisi", desc: "Prakiraan curah hujan, debit sungai, jumlah kecamatan per tingkat, dan kondisi tiap kecamatan dari hulu ke hilir." },
     download: { judul: "Download Laporan", desc: "Unduh laporan analisis bahaya banjir dalam format JPG, PDF, atau CSV untuk dibagikan dan diarsipkan." }
   };
