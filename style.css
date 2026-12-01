@@ -404,6 +404,12 @@ body.ekspor.hal2 .logo-grup img.logo-pemda{max-height:72px;max-width:270px}
 body.ekspor.hal2 .logo-grup img.logo-bangkit{max-height:72px;max-width:230px}
 
 
+/* ===== kop unduhan JPG/PDF: lambang Pemda (tulisan di bawah) + logo BPBD di kanannya.
+ * Di layar kop kiri disembunyikan; bilah menu web tetap memakai logo mendatar. ===== */
+#logoKiri{gap:12px;align-items:flex-start}
+.logo-grup#logoKiri img.logo-pemda-tegak{flex:none;width:auto;height:auto;max-height:135px;max-width:145px}
+.logo-grup#logoKiri img.logo-bpbd{flex:none;width:auto;height:auto;max-height:100px;max-width:104px}
+
 /* ================================================================
  * TAMPILAN WEB (gaya portal BMKG) — hanya untuk layar.
  * Semua aturan diawali body:not(.ekspor) atau .web-only, sehingga format JPG/PDF tidak berubah.

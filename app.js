@@ -563,7 +563,7 @@ function renderSumber() {
   $("sumber").innerHTML =
     '<p><b style="display:inline">Sumber:</b> cuaca saat ini, curah hujan terkini (1/24/72 jam), dan status hujan dari Open-Meteo (real time), diganti input manual petugas untuk tanggal yang sudah diinput; prakiraan cuaca dan prakiraan curah hujan dari BMKG; debit sungai GloFAS (model); tinggi muka air (opsional) diinput petugas. Semua data direkam tiap jam di Google Sheet DESTANA sebagai riwayat.</p>' +
     '<p>Aplikasi ini alat bantu pemantauan, bukan pengganti peringatan resmi BPBD, BMKG, dan BWS.</p>';
-  $("dibuka").textContent = new Date().toLocaleString("id-ID", { timeZone: "Asia/Makassar" }).replace(",", "") + " · v41";
+  $("dibuka").textContent = new Date().toLocaleString("id-ID", { timeZone: "Asia/Makassar" }).replace(",", "") + " · v43";
 }
 
 // Input TMA dipindah ke halaman tersendiri: tma/index.html (tidak ditautkan dari dashboard)
@@ -718,7 +718,8 @@ function tampilGalat(pesan) {
 window.addEventListener("error", e => tampilGalat((e.message || "galat") + (e.lineno ? " (baris " + e.lineno + ")" : "")));
 function langkah(fn) { try { fn(); } catch (err) { console.error(err); const b = $("banner"); b.className = "banner lv3"; b.innerHTML = "<b>Galat tampilan:</b> " + esc(err && err.message) + " <small>Perbarui semua berkas (index.html, style.css, app.js, data-modul.js, batas-wilayah.js) lalu muat ulang dengan Ctrl+F5.</small>"; } }
 function init() {
-  langkah(() => { logo($("logoKiri"), typeof LOGO_KIRI === "undefined" ? [] : LOGO_KIRI); logo($("logoKanan"), typeof LOGO_KANAN === "undefined" ? [] : LOGO_KANAN); });
+  langkah(() => { logo($("logoKiri"), typeof LOGO_KIRI === "undefined" ? [] : LOGO_KIRI); logo($("logoKanan"), typeof LOGO_KANAN === "undefined" ? [] : LOGO_KANAN);
+    if (!$("logoKiri").querySelector(".logo-bpbd")) $("logoKiri").insertAdjacentHTML("beforeend", '<img class="logo-bpbd" src="logo-bpbd.png?v=1" alt="Logo BPBD Hulu Sungai Utara">'); });
   langkah(render);
   langkah(bangunLabel); langkah(render); langkah(() => paskanPeta(false));
   setTimeout(() => langkah(() => { paskanPeta(false); aturLabel(); }), 300);
