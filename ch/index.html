@@ -9,54 +9,29 @@
   <style>
     body,body:not(.ekspor){background:var(--bg);font-family:var(--font)}
     body:not(.ekspor) button,body:not(.ekspor) .btn{font-family:inherit}
-    .ch-halaman{max-width:760px;margin:0 auto;padding:24px 16px 40px;display:flex;flex-direction:column;gap:16px}
-    .ch-kop{display:flex;align-items:center;gap:14px}
-    .ch-kop img{max-height:56px;max-width:190px;width:auto;height:auto}
-    .ch-kop h1{margin:0;font-size:20px;line-height:1.2;color:var(--brand)}
-    .ch-kop p{margin:2px 0 0;font-size:13px;color:var(--muted)}
-    .ch-tgl{display:flex;gap:8px;align-items:stretch}
-    .ch-tgl input{flex:1;min-width:0;padding:9px 10px;font:inherit;font-weight:700;border:1px solid #cfdad7;border-radius:8px;background:#fff;color:var(--teks)}
-    .ch-tgl .btn{min-width:44px}
-    .ch-ket{margin:8px 0 12px;font-size:12.5px;color:var(--muted)}
-    table.ch{width:100%;border-collapse:collapse;font-size:13.5px}
-    .ch th{font-size:10.5px;text-transform:uppercase;color:var(--muted);text-align:right;padding:7px 5px;border-bottom:2px solid var(--garis);background:#f6f9f8}
-    .ch td{padding:6px 5px;border-bottom:1px solid var(--garis);text-align:right;font-variant-numeric:tabular-nums}
-    .ch th:first-child,.ch td:first-child{text-align:left;font-weight:700}
-    .ch input{width:84px;padding:8px;font:inherit;font-size:15px;text-align:right;border:1px solid #cfdad7;border-radius:8px;background:#fff;color:var(--teks)}
-    .ch input:focus,.ch-catatan input:focus{outline:2px solid var(--brand2)}
-    .ch input.ubah{border-color:#e08a00;background:#fff8ec}
-    .ch input.salah{border-color:var(--lv3);background:var(--lv3b)}
-    .pakai b{display:block}
-    .pakai small{display:inline-block;font-size:10.5px;font-weight:700;border-radius:9px;padding:0 7px;background:#e6edeb;color:var(--muted)}
-    .pakai.manual small{background:#7b4bb5;color:#fff}
-    .ch-catatan{display:flex;flex-direction:column;gap:4px;margin:12px 0;font-size:12.5px;font-weight:600;color:var(--muted)}
-    .ch-catatan input{padding:9px 10px;font:inherit;font-size:14px;border:1px solid #cfdad7;border-radius:8px}
-    #simpan{width:100%;padding:12px}
-    #simpan:disabled{opacity:.5;cursor:default}
-    .pakai small{white-space:nowrap}
-    @media(max-width:480px){.ch-halaman{padding-left:10px;padding-right:10px}.ch-halaman .kartu{padding-left:10px!important;padding-right:10px!important}.ch input{width:68px}table.ch{font-size:12.5px}}
-    .gulir{overflow-x:auto}
-    .rk{font-size:12px}
-    .rk th,.rk td{white-space:nowrap;padding:6px 7px}
-    .rk td:first-child,.rk th:first-child{position:sticky;left:0;background:#fff}
-    .rk tbody tr{cursor:pointer}
-    .rk tbody tr:hover td,.rk tr.aktif td{background:#e8f2fa}
-    .rk td.manual{color:#5b2a86;font-weight:800;background:#f1e9fa}
-    .ch-kembali{font-size:13px;color:var(--brand);text-decoration:none}
+    .tma-halaman{max-width:520px;margin:0 auto;padding:24px 16px 40px}
+    .tma-kop{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+    .tma-kop img{max-height:56px;max-width:190px;width:auto;height:auto}
+    .tma-kop h1{margin:0;font-size:20px;line-height:1.2;color:var(--brand)}
+    .tma-kop p{margin:2px 0 0;font-size:13px;color:var(--muted)}
+    .tma-kotak{background:#fff;border:1px solid var(--garis);border-radius:14px;padding:18px 20px 20px;box-shadow:0 1px 3px rgba(16,32,31,.06)}
+    .tma-kembali{display:inline-block;margin-top:14px;font-size:13px;color:var(--brand);text-decoration:none}
+    .tma-kembali:hover{text-decoration:underline}
+    .ada{padding:10px 12px;border-radius:8px;background:#f1e9fa;border:1px solid #d8c6ef;font-size:12.5px;color:#3d1d63}
+    .ada button{border:0;background:none;padding:0;margin-left:6px;color:var(--lv3);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
   </style>
 </head>
 <body>
-<main class="ch-halaman">
-  <div class="ch-kop">
+<main class="tma-halaman">
+  <div class="tma-kop">
     <img src="../logo-pemda.png?v=2" alt="Logo Pemerintah Kabupaten Hulu Sungai Utara">
     <div>
-      <h1>Input Curah Hujan Harian</h1>
+      <h1>Input Curah Hujan</h1>
       <p>DESTANA — petugas pos hujan</p>
     </div>
   </div>
-  <section class="kartu" id="isi"><div class="kosong">Memuat data…</div></section>
-  <section class="kartu" id="rekap" hidden></section>
-  <a class="ch-kembali" href="../">← Kembali ke dashboard DESTANA</a>
+  <div class="tma-kotak" id="formArea">Memuat formulir…</div>
+  <a class="tma-kembali" href="../">← Kembali ke dashboard DESTANA</a>
 </main>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -76,115 +51,74 @@ function tutupModal() {}
 <script src="../data-modul.js?v=26"></script>
 <script>
 (function () {
-  const URUT = ["Haur Gading", "Amuntai Utara", "Banjang", "Amuntai Tengah", "Amuntai Selatan", "Sungai Tabukan", "Sungai Pandan", "Babirik", "Danau Panggang", "Paminggir"];
-  const HARI_REKAP = 14;
-  let D = null, tgl = null, kirim = false;
-  const angka = v => v == null ? "—" : Number(v).toLocaleString("id-ID", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-  const geser = (t, n) => { const d = new Date(t + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
-  const namaTgl = (t, opsi) => new Date(t + "T00:00:00Z").toLocaleDateString("id-ID", Object.assign({ timeZone: "UTC" }, opsi));
-  const manual = (k, t) => (D.manual[k] || {})[t] || null;
-  const om = (k, t) => { const v = (D.om[k] || {})[t]; return v == null ? null : v; };
-  const kecamatan = () => D.kecamatan.slice().sort((a, b) => URUT.indexOf(a) - URUT.indexOf(b));
-  const awal = k => { const m = manual(k, tgl); return m ? String(m.mm).replace(".", ",") : ""; };
-  const isian = () => Array.from(document.querySelectorAll("input[data-k]"));
-  const berubah = () => isian().filter(i => i.value.trim() !== awal(i.dataset.k));
-  // kosong = tidak diisi; selain itu 0 sampai batas, paling banyak 1 angka di belakang koma
-  const sah = v => v === "" || (/^\d+([.,]\d)?$/.test(v) && Number(v.replace(",", ".")) <= D.batas);
+  const area = $("formArea");
+  if (typeof KEC === "undefined" || typeof API_BANJIR === "undefined" || !API_BANJIR) {
+    area.innerHTML = '<b>Formulir tidak bisa dimuat.</b><p class="petunjuk">Pastikan <code>data-modul.js</code> sudah terunggah di folder utama DESTANA (satu tingkat di atas folder ini), lalu muat ulang dengan Ctrl+F5.</p>';
+    return;
+  }
+  const MAKS_MM = 600, MAKS_HARI = 90;
+  const tglWita = n => new Date(Date.now() + 8 * 36e5 + n * 864e5).toISOString().slice(0, 10);
+  const koma = v => String(v).replace(".", ",");
+  const namaTgl = t => new Date(t + "T00:00:00Z").toLocaleDateString("id-ID", { timeZone: "UTC", day: "numeric", month: "long", year: "numeric" });
+  let manual = null, kirim = false;
 
-  function gagal(pesan) { $("isi").innerHTML = '<div class="kosong"><b>' + esc(pesan) + '</b><br><button type="button" class="btn" onclick="location.reload()">Muat ulang</button></div>'; }
+  area.innerHTML = '<form class="form-banjir" id="form" novalidate>' +
+    '<label>Kecamatan<select name="kec">' + KEC.slice().sort((a, b) => a.localeCompare(b)).map(n => '<option>' + esc(n) + '</option>').join("") + '</select></label>' +
+    '<div class="baris2"><label>Lama Hujan (Jam)<input name="lama" type="text" inputmode="decimal" autocomplete="off" placeholder="contoh: 2,5"></label>' +
+    '<label>Curah Hujan (mm)<input name="mm" type="text" inputmode="decimal" autocomplete="off" placeholder="contoh: 12,5"></label></div>' +
+    '<label>Tanggal Hujan<input name="tgl" type="date" min="' + tglWita(-MAKS_HARI) + '" max="' + tglWita(-1) + '" value="' + tglWita(-1) + '"></label>' +
+    '<div class="ada" id="ada" hidden></div>' +
+    '<button type="submit">Simpan curah hujan</button>' +
+    '<p class="petunjuk">Diisi paling cepat H+1 (kemarin) sampai ' + MAKS_HARI + ' hari ke belakang. Isi 0 pada kedua kolom bila tidak hujan. Satu data per kecamatan per tanggal (total harian). Tanggal tanpa isian memakai data Open-Meteo.</p></form>';
+  const f = $("form"), E = f.elements;
+  const lama = () => manual && (manual[E.kec.value] || {})[E.tgl.value] || null;
 
-  function tampil() {
-    const baris = kecamatan().map(k => {
-      const m = manual(k, tgl), o = om(k, tgl), v = m ? m.mm : o;
-      return '<tr><td>' + esc(k) + '</td><td>' + angka(o) + '</td>' +
-        '<td><input data-k="' + esc(k) + '" type="text" inputmode="decimal" autocomplete="off" placeholder="—" aria-label="Curah hujan ' + esc(k) + ' (mm)" value="' + esc(awal(k)) + '"></td>' +
-        '<td class="pakai' + (m ? " manual" : "") + '"' + (m ? ' title="Diinput ' + esc(m.waktu) + (m.catatan ? " · " + esc(m.catatan) : "") + '"' : "") + '><b>' + angka(v) + '</b><small>' + (m ? "Manual" : "Open-Meteo") + '</small></td></tr>';
-    }).join("");
-    const n = kecamatan().filter(k => manual(k, tgl)).length;
-    $("isi").innerHTML = '<div class="ch-tgl"><button type="button" class="btn" data-geser="-1" aria-label="Tanggal sebelumnya"' + (tgl <= D.min ? " disabled" : "") + '>‹</button>' +
-      '<input type="date" id="tglCH" aria-label="Tanggal hujan" min="' + D.min + '" max="' + D.maks + '" value="' + tgl + '">' +
-      '<button type="button" class="btn" data-geser="1" aria-label="Tanggal berikutnya"' + (tgl >= D.maks ? " disabled" : "") + '>›</button></div>' +
-      '<p class="ch-ket"><b>' + esc(namaTgl(tgl, { weekday: "long", day: "numeric", month: "long", year: "numeric" })) + '</b> · ' + n + ' dari ' + D.kecamatan.length + ' kecamatan sudah diinput manual.<br>' +
-      'Isi tanggal saat hujan terjadi, satuan mm. Isi <b>0</b> bila tidak hujan; biarkan kosong bila tidak ada pengukuran (dipakai Open-Meteo). Untuk menghapus input, kosongkan kolomnya lalu simpan.' +
-      (D.galat.length ? '<br><b style="color:var(--lv3)">Data Open-Meteo gagal diambil; input manual tetap bisa disimpan.</b>' : "") + '</p>' +
-      '<form id="form" novalidate><div class="gulir"><table class="ch"><thead><tr><th>Kecamatan</th><th>Open-Meteo</th><th>Input manual (mm)</th><th>Dipakai</th></tr></thead><tbody>' + baris + '</tbody></table></div>' +
-      '<label class="ch-catatan">Catatan (opsional)<input id="catatan" maxlength="200"></label>' +
-      '<button type="submit" class="btn utama" id="simpan" disabled>Simpan</button></form>';
-    tampilRekap();
+  // beri tahu bila kecamatan + tanggal terpilih sudah punya data
+  function periksaAda() {
+    const m = lama(), el = $("ada");
+    el.hidden = !m;
+    if (m) el.innerHTML = 'Sudah ada data ' + esc(E.kec.value) + ', ' + esc(namaTgl(E.tgl.value)) + ': <b>' + esc(koma(m.mm)) + ' mm</b>' +
+      (m.lama != null ? ', lama <b>' + esc(koma(m.lama)) + ' jam</b>' : '') + '. Menyimpan akan menggantinya.<button type="button" id="hapus">Hapus data</button>';
   }
 
-  function tampilRekap() {
-    const ks = kecamatan();
-    let akhir = D.maks;
-    if (tgl < geser(akhir, 1 - HARI_REKAP)) akhir = geser(tgl, HARI_REKAP - 1);
-    let isi = "";
-    for (let i = 0; i < HARI_REKAP; i++) {
-      const t = geser(akhir, -i); if (t < D.min) break;
-      isi += '<tr data-tgl="' + t + '"' + (t === tgl ? ' class="aktif"' : "") + '><td>' + esc(namaTgl(t, { day: "2-digit", month: "short" })) + '</td>' +
-        ks.map(k => { const m = manual(k, t); return '<td' + (m ? ' class="manual"' : "") + '>' + angka(m ? m.mm : om(k, t)) + '</td>'; }).join("") + '</tr>';
-    }
-    $("rekap").hidden = false;
-    $("rekap").innerHTML = '<div class="kartu-kepala"><h2>Data yang dipakai (' + HARI_REKAP + ' hari)</h2><span class="petunjuk">mm/hari · ungu = input manual, lainnya Open-Meteo · klik tanggal untuk mengisi</span></div>' +
-      '<div class="gulir"><table class="ch rk"><thead><tr><th>Tanggal</th>' + ks.map(k => '<th>' + esc(k) + '</th>').join("") + '</tr></thead><tbody>' + isi + '</tbody></table></div>';
-  }
-
-  function pilih(t) {
-    if (!t || t < D.min || t > D.maks) { toast("Pilih tanggal kemarin atau sebelumnya (paling lama 90 hari)", "err"); $("tglCH").value = tgl; return false; }
-    if (t === tgl) return false;
-    if (berubah().length && !confirm("Isian belum disimpan akan hilang. Pindah tanggal?")) { $("tglCH").value = tgl; return false; }
-    tgl = t; tampil(); return true;
-  }
-
-  function periksa() {
-    isian().forEach(i => { const v = i.value.trim(); i.classList.toggle("ubah", v !== awal(i.dataset.k)); i.classList.toggle("salah", !sah(v)); });
-    const n = berubah().length;
-    $("simpan").disabled = kirim || !n;
-    $("simpan").textContent = kirim ? "Menyimpan…" : n ? "Simpan " + n + " perubahan" : "Simpan";
-  }
-
-  async function simpan() {
-    const ubah = berubah(); if (kirim || !ubah.length) return;
-    const salah = ubah.find(i => !sah(i.value.trim()));
-    if (salah) { toast(salah.dataset.k + ": isi 0 sampai " + D.batas + " mm, paling banyak 1 angka di belakang koma", "err"); salah.focus(); return; }
-    const hapus = ubah.filter(i => !i.value.trim()).map(i => i.dataset.k);
-    if (hapus.length && !confirm("Hapus input manual " + hapus.join(", ") + "? Tanggal ini kembali memakai Open-Meteo.")) return;
-    const badan = { aksi: "ch", tgl: tgl, catatan: $("catatan").value.trim(), data: ubah.map(i => ({ kec: i.dataset.k, mm: i.value.trim().replace(",", ".") })) };
-    kirim = true; periksa();
-    document.querySelectorAll("#isi input, #isi button").forEach(el => el.disabled = true);
+  async function post(data, pesan) {
+    if (kirim) return;
+    const tombol = f.querySelectorAll("button, input, select");
+    kirim = true; tombol.forEach(x => x.disabled = true);
+    const tgl = E.tgl.value;
     try {
       // tanpa header Content-Type agar Apps Script menerima kiriman lintas domain
-      const j = await (await fetch(API_BANJIR, { method: "POST", body: JSON.stringify(badan) })).json();
+      const j = await (await fetch(API_BANJIR, { method: "POST", body: JSON.stringify({ aksi: "ch", tgl: tgl, data: [data] }) })).json();
       if (j.error || !j.ok || !j.ch) throw new Error(j.error || "Jawaban server tidak dikenal");
-      D = j.ch; kirim = false; tampil(); toast("Curah hujan tersimpan");
+      manual = j.ch.manual; E.lama.value = ""; E.mm.value = "";
+      if (j.ch.versi !== 2) toast("Curah hujan tersimpan, tetapi lama hujan belum: perbarui Kode.gs lalu deploy versi baru", "err");
+      else toast(pesan);
     } catch (err) {
-      kirim = false; console.error(err);
-      document.querySelectorAll("#isi input, #isi button").forEach(el => el.disabled = false);
-      $("isi").querySelector('[data-geser="-1"]').disabled = tgl <= D.min;
-      $("isi").querySelector('[data-geser="1"]').disabled = tgl >= D.maks;
-      periksa();
-      toast("Gagal menyimpan: " + (err && err.message || "periksa koneksi"), "err");
-    }
+      console.error(err); toast("Gagal menyimpan: " + (err && err.message || "periksa koneksi"), "err");
+    } finally { kirim = false; f.querySelectorAll("button, input, select").forEach(x => x.disabled = false); periksaAda(); }
   }
 
-  document.addEventListener("input", e => { if (e.target.matches("input[data-k]")) periksa(); });
-  document.addEventListener("change", e => { if (e.target.id === "tglCH") pilih(e.target.value); });
-  document.addEventListener("submit", e => { e.preventDefault(); simpan(); });
-  document.addEventListener("click", e => {
-    if (kirim) return;
-    const g = e.target.closest("[data-geser]"); if (g) { pilih(geser(tgl, Number(g.dataset.geser))); return; }
-    const r = e.target.closest("tr[data-tgl]"); if (r && pilih(r.dataset.tgl)) $("isi").scrollIntoView({ behavior: "smooth" });
+  f.addEventListener("submit", e => {
+    e.preventDefault();
+    const salah = (el, pesan) => { toast(pesan, "err"); el.focus(); };
+    const jam = E.lama.value.trim().replace(",", "."), mm = E.mm.value.trim().replace(",", ".");
+    if (!/^\d+(\.\d{1,2})?$/.test(jam) || Number(jam) > 24) return salah(E.lama, "Isi Lama Hujan 0 sampai 24 jam (contoh: 2,5)");
+    if (!/^\d+(\.\d)?$/.test(mm) || Number(mm) > MAKS_MM) return salah(E.mm, "Isi Curah Hujan 0 sampai " + MAKS_MM + " mm, paling banyak 1 angka di belakang koma");
+    const t = E.tgl.value;
+    if (!t || t < E.tgl.min || t > E.tgl.max) return salah(E.tgl, "Pilih Tanggal Hujan kemarin atau sebelumnya (paling lama " + MAKS_HARI + " hari)");
+    post({ kec: E.kec.value, mm: mm, lama: jam }, "Curah hujan " + E.kec.value + " tersimpan");
   });
-  window.addEventListener("beforeunload", e => { if (D && berubah().length) { e.preventDefault(); e.returnValue = ""; } });
+  f.addEventListener("change", periksaAda);
+  f.addEventListener("click", e => {
+    if (e.target.id !== "hapus") return;
+    if (confirm("Hapus data " + E.kec.value + ", " + namaTgl(E.tgl.value) + "? Tanggal ini kembali memakai Open-Meteo.")) post({ kec: E.kec.value, mm: "" }, "Data dihapus");
+  });
 
-  (async function () {
-    if (typeof API_BANJIR === "undefined" || !API_BANJIR) { gagal("Halaman tidak bisa dimuat: API_BANJIR di data-modul.js (folder utama) belum tersedia."); return; }
-    try {
-      const j = await (await fetch(API_BANJIR + "?d=ch&_=" + Date.now())).json();
-      if (j.error) throw new Error(j.error);
-      if (!j.om || !j.manual) { gagal("Server belum diperbarui. Pasang Kode.gs terbaru lalu deploy versi baru."); return; }
-      D = j; tgl = D.maks; tampil();
-    } catch (err) { console.error(err); gagal("Data gagal dimuat: " + (err && err.message || "periksa koneksi")); }
-  })();
+  // data yang sudah ada dimuat di belakang; formulir tetap bisa dipakai
+  fetch(API_BANJIR + "?d=ch&_=" + Date.now()).then(r => r.json()).then(j => {
+    if (j.versi !== 2) { toast("Server belum diperbarui. Pasang Kode.gs terbaru lalu deploy versi baru.", "err"); return; }
+    if (!manual) { manual = j.manual; periksaAda(); }
+  }).catch(err => console.error(err));
 })();
 </script>
 </body>
