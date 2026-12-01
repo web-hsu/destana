@@ -28,7 +28,17 @@ function toast(teks, jenis) {
   clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove("tampil"), jenis === "err" ? 6500 : 3500);
 }
 
-const C = k => (SNAP && SNAP.kec) ? SNAP.kec[k] || null : null;
+// Kondisi cuaca harus selaras dengan data hujan: kode cuaca model bisa "cerah/berawan" padahal hujan jam terakhir > 0 atau BMKG menyebut hujan.
+const ADA_HUJAN = /hujan|petir/i;
+function selaraskanCuaca(c) {
+  c._sel = true;
+  const cu = c.cuaca; if (!cu || ADA_HUJAN.test(cu.c || "")) return;
+  const h = c.hujan || {}, mm = Math.max(+cu.mm || 0, +h.jam1 || 0), bm = cu.bmkg && ADA_HUJAN.test(cu.bmkg.c || "") ? cu.bmkg.c : null;
+  if (mm < 0.1 && !bm) return;
+  cu.model = cu.c;
+  cu.c = mm >= 10 ? "Hujan Lebat" : mm >= 5 ? "Hujan Sedang" : mm >= 0.1 ? "Hujan Ringan" : bm;
+}
+const C = k => { const c = (SNAP && SNAP.kec) ? SNAP.kec[k] || null : null; if (c && !c._sel) selaraskanCuaca(c); return c; };
 const adaKec = () => KEC.filter(k => C(k));
 // data TMA dari server dalam cm; semua tampilan memakai meter
 const meter = cm => cm == null || cm === "" || isNaN(cm) ? null : Math.round(cm * 10) / 1000;
