@@ -492,6 +492,7 @@ body:not(.ekspor){background:#eef2f8}
 .w-top .jam{color:#4ade80;white-space:nowrap}
 .w-top .w-sp{opacity:.6}
 .w-nav{background:#fff;border-bottom:1px solid #dbe3ee;box-shadow:0 2px 10px rgba(15,42,74,.06)}
+.w-merek{gap:28px}
 .w-merek img{height:52px}
 
 /* hero berwarna */
@@ -499,7 +500,11 @@ body:not(.ekspor) .w-herobg{background:linear-gradient(135deg,#0b3a6b 0%,#1246a8
 body:not(.ekspor) .w-herobg::after{content:"";position:absolute;right:-120px;top:-160px;width:520px;height:520px;border-radius:50%;background:rgba(255,255,255,.07);pointer-events:none}
 body:not(.ekspor) .w-herobg::before{content:"";position:absolute;left:-140px;bottom:-220px;width:480px;height:480px;border-radius:50%;background:rgba(255,255,255,.05);pointer-events:none}
 body:not(.ekspor) .w-herobg .kop{position:relative;z-index:1;padding:34px 20px 34px}
-body:not(.ekspor) #logoKiri{visibility:hidden}
+/* hero Home: judul rata kiri seperti halaman lain; kelompok logo kiri tidak dipakai di web (sudah ada di menu) */
+body:not(.ekspor) #logoKiri{display:none}
+body:not(.ekspor) .kop{grid-template-columns:minmax(0,1fr) auto;text-align:left}
+body:not(.ekspor) .judul{text-align:left}
+body:not(.ekspor) .judul .waktu{justify-content:flex-start}
 body:not(.ekspor) .judul h1{color:#fff;font-size:56px}
 body:not(.ekspor) .judul .sub{color:#ffd9a8}
 body:not(.ekspor) .judul .sub2{color:#dbe8fb}

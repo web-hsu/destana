@@ -12,13 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-  <link rel="stylesheet" href="style.css?v=62">
-  <style>
-    /* Tampilan web saja: judul hero Home rata kiri seperti halaman lain. Tidak berlaku saat ekspor JPG/PDF (body.ekspor). */
-    body:not(.ekspor) .kop { display: flex; align-items: center; justify-content: space-between; }
-    body:not(.ekspor) .kop .judul { flex: 1 1 auto; margin: 0; text-align: left; }
-    body:not(.ekspor) .kop .judul .waktu { justify-content: flex-start; text-align: left; }
-  </style>
+  <link rel="stylesheet" href="style.css?v=63">
 </head>
 <body>
 
@@ -28,7 +22,7 @@
   <span class="w-wkt"><span>Standar Waktu Indonesia</span><b class="jam" id="wJam">00 : 00 : 00 WITA</b><span class="w-sp">/</span><b class="jam" id="wUtc">00 : 00 : 00 UTC</b></span>
 </div></div>
 <nav class="web-only w-nav" aria-label="Menu utama"><div class="w-nav-in">
-  <a class="w-merek" href="#home" data-menu="home"><img src="logo-pemda-tegak.png?v=1" alt="Logo Pemerintah Kabupaten Hulu Sungai Utara" style="margin-right:16px"><img src="logo-bpbd.png?v=1" alt="Logo BPBD Hulu Sungai Utara"></a>
+  <a class="w-merek" href="#home" data-menu="home"><img src="logo-pemda-tegak.png?v=1" alt="Logo Pemerintah Kabupaten Hulu Sungai Utara"><img src="logo-bpbd.png?v=1" alt="Logo BPBD Hulu Sungai Utara"></a>
   <div class="w-menu" id="wMenu">
     <a href="#home" data-menu="home" class="aktif">Home</a>
     <a href="#peta" data-menu="peta">Peta</a>
