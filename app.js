@@ -459,7 +459,7 @@ const hariSingkat = d => new Date(d + "T00:00:00").toLocaleDateString("id-ID", {
 function svgBatang(items, opsi) {
   const W = 560, H = 240, L = 40, R = 8, T = 24, B = 42, n = items.length, tinggi = H - T - B;
   const mk = nice(Math.max(opsi.min || 1, Math.max.apply(null, items.map(i => i.v)) * 1.08));
-  const bw = (W - L - R) / n, warna = { lalu: "#9fb3bd", manual: "#7b4bb5", ini: "#0b4a6f", depan: "#3b8fc4", model: "#a9cbe3" };
+  const bw = (W - L - R) / n, warna = { lalu: "#12877f", manual: "#7b4bb5", ini: "#0b4a6f", depan: "#3b8fc4", model: "#a9cbe3" };
   let s = '<svg class="gf" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(opsi.label) + '">';
   [0, .5, 1].forEach(f => { const y = T + tinggi * (1 - f); s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y + '" y2="' + y + '" stroke="#e1e8e6"/><text x="' + (L - 5) + '" y="' + (y + 4) + '" font-size="11" fill="#5d6f78" text-anchor="end">' + fmtN(mk * f, mk < 10 ? 1 : 0) + '</text>'; });
   if (opsi.garis && opsi.garis < mk) { const y = T + tinggi * (1 - opsi.garis / mk); s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y + '" y2="' + y + '" stroke="#d92d27" stroke-dasharray="5 4"/><text x="' + (W - R) + '" y="' + (y - 4) + '" font-size="10.5" fill="#d92d27" text-anchor="end">' + esc(opsi.garisLabel) + '</text>'; }
@@ -475,7 +475,7 @@ function svgBatang(items, opsi) {
 
 function renderHujan() {
   const el = $("kHujan"), sel = kecAktif ? C(kecAktif) : null, hariIni = tglWITA(0);
-  const judul = '<div class="kartu-kepala"><h2>Prakiraan Curah Hujan</h2><span class="petunjuk">' + (kecAktif ? esc(kecAktif) : "rata-rata 10 kecamatan") + " · mm/hari</span></div>";
+  const judul = '<div class="kartu-kepala"><h2>Curah Hujan &amp; Prakiraan Curah Hujan</h2><span class="petunjuk">' + (kecAktif ? esc(kecAktif) : "rata-rata") + " · mm/hari</span></div>";
   if (!SNAP || !adaKec().length) { el.innerHTML = judul + '<div class="kosong">' + esc(pesanData()) + '</div>'; return; }
   let seri;
   if (sel && sel.hujan) seri = sel.hujan.harian.map(x => ({ d: x.d, v: x.mm, manual: x.manual }));
@@ -490,8 +490,8 @@ function renderHujan() {
   });
   const mx = seri.reduce((m, x) => x.v > m.v ? x : m, seri[0]);
   el.innerHTML = judul + svgBatang(seri, { label: "Curah hujan harian", dec: 1, min: 20, garis: 50, garisLabel: "lebat 50 mm/hari" }) +
-    '<div class="gf-legenda"><span><i style="background:#9fb3bd"></i>Beberapa hari lalu</span>' + (seri.some(x => x.k === "manual") ? '<span><i style="background:#7b4bb5"></i>' + (kecAktif ? "Input manual" : "Ada input manual") + '</span>' : "") + '<span><i style="background:#0b4a6f"></i>Hari ini</span><span><i style="background:#3b8fc4"></i>Prakiraan BMKG</span>' + (adaModel ? '<span><i style="background:#a9cbe3"></i>Model Open-Meteo</span>' : "") + '</div>' +
-    '<p class="catatan-kecil">Hari dengan hujan tertinggi: ' + esc(hariSingkat(mx.d)) + " " + tglPendek(mx.d) + " (" + fmtN(mx.v, 1) + " mm). Sumber: curah hujan hari lalu dari input manual petugas bila ada, selain itu Open-Meteo; hari ini dari Open-Meteo; prakiraan hari berikutnya dari BMKG" + (adaModel ? " (hari di luar jangkauan BMKG memakai model Open-Meteo)" : "") + "; garis merah = batas hujan lebat BMKG per hari.</p>";
+    '<div class="gf-legenda"><span><i style="background:#12877f"></i>Beberapa hari lalu</span>' + (seri.some(x => x.k === "manual") ? '<span><i style="background:#7b4bb5"></i>' + (kecAktif ? "Input manual" : "Ada input manual") + '</span>' : "") + '<span><i style="background:#0b4a6f"></i>Hari ini</span><span><i style="background:#3b8fc4"></i>Prakiraan BMKG</span>' + (adaModel ? '<span><i style="background:#a9cbe3"></i>Model Open-Meteo</span>' : "") + '</div>' +
+    '<p class="catatan-kecil">Tertinggi: ' + esc(hariSingkat(mx.d)) + " " + tglPendek(mx.d) + " (" + fmtN(mx.v, 1) + " mm). Sumber: " + (seri.some(x => x.k === "manual") ? "input manual, " : "") + "Open-Meteo &amp; BMKG.</p>";
 }
 
 function renderJam() {
@@ -536,7 +536,7 @@ function renderDebit() {
   const W = 560, H = 240, L = 40, R = 8, T = 24, B = 42, tinggi = H - T - B, n = seri.length, bw = (W - L - R) / n;
   const mk = nice(Math.max(1, Math.max.apply(null, seri.map(x => x.q))) * 1.1);
   const X = i => L + (i + .5) * bw, Y = v => T + tinggi * (1 - v / mk);   // titik di tengah kolom hari, sejajar dengan batang hujan
-  const warna = { lalu: "#9fb3bd", ini: "#0b4a6f", depan: "#3b8fc4" };
+  const warna = { lalu: "#12877f", ini: "#0b4a6f", depan: "#3b8fc4" };
   const pts = seri.map((x, i) => X(i) + "," + Y(x.q)).join(" ");
   let s = '<svg class="gf" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Debit sungai harian">';
   [0, .5, 1].forEach(f => { const y = T + tinggi * (1 - f); s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y + '" y2="' + y + '" stroke="#e1e8e6"/><text x="' + (L - 5) + '" y="' + (y + 4) + '" font-size="11" fill="#5d6f78" text-anchor="end">' + fmtN(mk * f, mk < 10 ? 1 : 0) + '</text>'; });
@@ -552,9 +552,9 @@ function renderDebit() {
   s += '<text x="' + X(iMk) + '" y="' + (Y(seri[iMk].q) - 9) + '" font-size="11.5" font-weight="800" fill="#d92d27" text-anchor="middle">' + fmtN(seri[iMk].q, 1) + '</text></svg>';
   const pk = seri.filter(x => x.d >= hariIni).reduce((m, x) => !m || x.q > m.q ? x : m, null);
   el.innerHTML = judul + s +
-    '<div class="gf-legenda"><span><i style="background:#9fb3bd"></i>Beberapa hari lalu</span><span><i style="background:#0b4a6f"></i>Hari ini</span><span><i style="background:#3b8fc4"></i>Prakiraan</span></div>' +
-    '<p class="catatan-kecil">Sekarang ' + fx(d.now, 1) + " m³/s; rata-rata 7 hari terakhir " + fx(d.base, 1) + "; puncak " + fx(pk ? pk.q : d.max7, 1) + " m³/s" + (pk ? " pada " + tglPendek(pk.d) : "") +
-    (d.rasio != null ? " (" + fx(d.rasio, 2) + "× rata-rata)" : "") + ". Sumber: simulasi GloFAS (Open-Meteo) di titik sungai terdekat, bukan pengukuran alat di lapangan.</p>";
+    '<div class="gf-legenda"><span><i style="background:#12877f"></i>Beberapa hari lalu</span><span><i style="background:#0b4a6f"></i>Hari ini</span><span><i style="background:#3b8fc4"></i>Prakiraan</span></div>' +
+    '<p class="catatan-kecil">Sekarang ' + fx(d.now, 1) + " m³/s; puncak " + fx(pk ? pk.q : d.max7, 1) + " m³/s" + (pk ? " pada " + tglPendek(pk.d) : "") +
+    (d.rasio != null ? " (" + fx(d.rasio, 2) + "× rata-rata)" : "") + ". Model GloFAS, bukan pengukuran lapangan.</p>";
 }
 
 // ================= DETAIL KECAMATAN =================
@@ -563,7 +563,7 @@ function renderSumber() {
   $("sumber").innerHTML =
     '<p><b style="display:inline">Sumber:</b> cuaca saat ini, curah hujan terkini (1/24/72 jam), dan status hujan dari Open-Meteo (real time), diganti input manual petugas untuk tanggal yang sudah diinput; prakiraan cuaca dan prakiraan curah hujan dari BMKG; debit sungai GloFAS (model); tinggi muka air (opsional) diinput petugas. Semua data direkam tiap jam di Google Sheet DESTANA sebagai riwayat.</p>' +
     '<p>Aplikasi ini alat bantu pemantauan, bukan pengganti peringatan resmi BPBD, BMKG, dan BWS.</p>';
-  $("dibuka").textContent = new Date().toLocaleString("id-ID", { timeZone: "Asia/Makassar" }).replace(",", "") + " · v40";
+  $("dibuka").textContent = new Date().toLocaleString("id-ID", { timeZone: "Asia/Makassar" }).replace(",", "") + " · v41";
 }
 
 // Input TMA dipindah ke halaman tersendiri: tma/index.html (tidak ditautkan dari dashboard)
