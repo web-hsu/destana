@@ -30,6 +30,8 @@ function toast(teks, jenis) {
 
 const C = k => (SNAP && SNAP.kec) ? SNAP.kec[k] || null : null;
 const adaKec = () => KEC.filter(k => C(k));
+// data TMA dari server dalam cm; semua tampilan memakai meter
+const meter = cm => cm == null || cm === "" || isNaN(cm) ? null : Math.round(cm * 10) / 1000;
 
 // ================= PETA =================
 const map = L.map("map", { attributionControl: false, zoomControl: false, preferCanvas: true, zoomSnap: 0.25, zoomDelta: 0.5, scrollWheelZoom: false, dragging: !L.Browser.mobile }).setView([-2.42, 115.2], 10);
@@ -350,7 +352,7 @@ function renderIndikator() {
     kartu("Hujan 24 jam terakhir", fx(rata(c => c.hujan && c.hujan.jam24), 1), "mm", tertinggi(j24, "mm"), "hujan", "w2") +
     kartu("Hujan 3 hari ke depan", fx(rata(c => c.hujan && c.hujan.h3), 1), "mm", tertinggi(h3, "mm"), "kalender", "w3") +
     kartu("Debit puncak 7 hari", deb ? fx(deb.v, 1) : "—", deb ? "m³/s" : "", deb ? esc(deb.k) + " · " + (kd && kd.rasio != null ? fx(kd.rasio, 2) + "× rata-rata" : "model GloFAS") : "menunggu data", "debit", "w4") +
-    kartu("Tinggi muka air", tma ? fx(tma.v, 0) : "—", tma ? "cm" : "", tma ? "tertinggi · " + esc(tma.k) : (SNAP ? "belum diinput (opsional)" : "menunggu data"), "tma", "w5");
+    kartu("Tinggi muka air", tma ? fx(meter(tma.v), 2) : "—", tma ? "m" : "", tma ? "tertinggi · " + esc(tma.k) : (SNAP ? "belum diinput (opsional)" : "menunggu data"), "tma", "w5");
 }
 
 // ----- hujan hari ini (sudah dan sedang terjadi) per kecamatan -----
@@ -438,15 +440,15 @@ function renderTabel() {
       '<td class="t">' + (cu ? esc(cu.c) + '<span class="sm-muted">' + fx(cu.t, 1) + "°C · " + fx(cu.hu, 0) + "%</span>" : "—") + '</td>' +
       '<td>' + fx(h.jam1, 1) + '</td><td>' + fx(h.jam24, 1) + '</td><td>' + fx(h.h3, 1) + '</td>' +
       '<td>' + fx(d.now, 1) + '<span class="sm-muted">puncak ' + fx(d.max7, 1) + '</span></td>' +
-      '<td>' + (c.tma && c.tma.valid ? fx(c.tma.cm, 0) + '<span class="sm-muted">' + esc(c.tma.status) + '</span>' : '—') + '</td>' +
+      '<td>' + (c.tma && c.tma.valid ? fx(meter(c.tma.cm), 2) + '<span class="sm-muted">' + esc(c.tma.status) + '</span>' : '—') + '</td>' +
       '<td class="c"><div class="skor-sel"><b>' + c.skor.risiko + '</b><span class="mini"><i style="width:' + c.skor.risiko + '%;background:' + WARNA_LV[lv] + '"></i></span></div></td>' +
       '<td class="c"><span class="lencana lv' + lv + '">' + esc(c.skor.status) + '</span></td></tr>';
   }).join("");
   const r = SNAP.ringkas, mx = f => { const v = ks.map(k => f(C(k))).filter(x => x != null && !isNaN(x)); return v.length ? Math.max.apply(null, v) : null; };
   el.innerHTML = '<table class="tb"><colgroup><col style="width:14%"><col style="width:14%"><col style="width:9%"><col style="width:10%"><col style="width:12%"><col style="width:11%"><col style="width:7%"><col style="width:12%"><col style="width:11%"></colgroup><thead><tr><th class="t">Kecamatan</th><th class="t">Cuaca</th><th>Hujan 1 jam</th><th>Hujan 24 jam</th><th>Hujan 3 hari ke depan</th><th>Debit</th><th>TMA</th><th class="c">Skor</th><th class="c">Status</th></tr></thead><tbody>' + baris +
     '</tbody><tfoot><tr><td>Kabupaten</td><td class="t"></td><td>' + fx(rataA(ks.map(k => C(k).hujan && C(k).hujan.jam1)), 1) + '</td><td>' + fx(rataA(ks.map(k => C(k).hujan && C(k).hujan.jam24)), 1) + '</td><td>' + fx(rataA(ks.map(k => C(k).hujan && C(k).hujan.h3)), 1) + '</td>' +
-    '<td>' + fx(mx(c => c.debit && c.debit.now), 1) + '</td><td>' + fx(mx(c => c.tma && c.tma.valid ? c.tma.cm : null), 0) + '</td><td></td><td></td></tr></tfoot></table>' +
-    '<p class="sm-muted" style="margin:8px 2px 0">Satuan: hujan mm, debit m³/s, TMA cm (TMA opsional, diinput petugas). Baris Kabupaten: rata-rata untuk hujan, nilai tertinggi untuk debit dan TMA. Urut dari wilayah hulu ke hilir.</p>';
+    '<td>' + fx(mx(c => c.debit && c.debit.now), 1) + '</td><td>' + fx(meter(mx(c => c.tma && c.tma.valid ? c.tma.cm : null)), 2) + '</td><td></td><td></td></tr></tfoot></table>' +
+    '<p class="sm-muted" style="margin:8px 2px 0">Satuan: hujan mm, debit m³/s, TMA m (TMA opsional, diinput petugas). Baris Kabupaten: rata-rata untuk hujan, nilai tertinggi untuk debit dan TMA. Urut dari wilayah hulu ke hilir.</p>';
 }
 
 // ================= GRAFIK SVG =================
@@ -561,7 +563,7 @@ function renderSumber() {
   $("sumber").innerHTML =
     '<p><b style="display:inline">Sumber:</b> cuaca saat ini, curah hujan terkini (1/24/72 jam), dan status hujan dari Open-Meteo (real time); prakiraan cuaca dan prakiraan curah hujan dari BMKG; debit sungai GloFAS (model); tinggi muka air (opsional) diinput petugas. Semua data direkam tiap jam di Google Sheet DESTANA sebagai riwayat.</p>' +
     '<p>Aplikasi ini alat bantu pemantauan, bukan pengganti peringatan resmi BPBD, BMKG, dan BWS.</p>';
-  $("dibuka").textContent = new Date().toLocaleString("id-ID", { timeZone: "Asia/Makassar" }).replace(",", "") + " · v36";
+  $("dibuka").textContent = new Date().toLocaleString("id-ID", { timeZone: "Asia/Makassar" }).replace(",", "") + " · v37";
 }
 
 // Input TMA dipindah ke halaman tersendiri: tma/index.html (tidak ditautkan dari dashboard)
@@ -580,14 +582,14 @@ function unduhCSV(jenis) {
     const rows = REKAP && REKAP.baris;
     if (!rows || !rows.length) { toast("Belum ada data rekap untuk diunduh", "err"); return; }
     unduh("rekap-destana-hsu-" + rows[rows.length - 1].t + ".csv",
-      ["Tanggal", "Kecamatan", "Hujan hari ini (mm)", "Skor risiko maks", "Status tertinggi", "TMA maks (cm)", "Debit maks (m3/s)", "Hujan 24 jam maks (mm)", "Jumlah rekaman"],
-      rows.map(r => [r.t, r.kec, r.hujan, r.risiko, r.status, r.tma, r.debit, r.h24, r.n]));
+      ["Tanggal", "Kecamatan", "Hujan hari ini (mm)", "Skor risiko maks", "Status tertinggi", "TMA maks (m)", "Debit maks (m3/s)", "Hujan 24 jam maks (mm)", "Jumlah rekaman"],
+      rows.map(r => [r.t, r.kec, r.hujan, r.risiko, r.status, meter(r.tma), r.debit, r.h24, r.n]));
     return;
   }
   if (!SNAP) { toast("Data belum dimuat", "err"); return; }
   unduh("kondisi-destana-hsu-" + SNAP.diperbarui.slice(0, 10) + ".csv",
-    ["Kecamatan", "Status", "Skor risiko", "Hujan 1 jam (mm)", "Hujan 24 jam (mm)", "Hujan 72 jam (mm)", "Hujan hari ini (mm)", "Hujan 3 hari ke depan (mm)", "Hujan 7 hari ke depan (mm)", "TMA (cm)", "Status TMA", "Debit sekarang (m3/s)", "Debit puncak 7 hari (m3/s)"],
-    adaKec().map(k => { const c = C(k), h = c.hujan || {}, d = c.debit || {}; return [k, c.skor.status, c.skor.risiko, h.jam1, h.jam24, h.jam72, h.ini, h.h3, h.h7, c.tma && c.tma.valid ? c.tma.cm : "", c.tma ? c.tma.status : "", d.now, d.max7]; }));
+    ["Kecamatan", "Status", "Skor risiko", "Hujan 1 jam (mm)", "Hujan 24 jam (mm)", "Hujan 72 jam (mm)", "Hujan hari ini (mm)", "Hujan 3 hari ke depan (mm)", "Hujan 7 hari ke depan (mm)", "TMA (m)", "Status TMA", "Debit sekarang (m3/s)", "Debit puncak 7 hari (m3/s)"],
+    adaKec().map(k => { const c = C(k), h = c.hujan || {}, d = c.debit || {}; return [k, c.skor.status, c.skor.risiko, h.jam1, h.jam24, h.jam72, h.ini, h.h3, h.h7, c.tma && c.tma.valid ? meter(c.tma.cm) : "", c.tma ? c.tma.status : "", d.now, d.max7]; }));
 }
 
 // ================= INTERAKSI =================
