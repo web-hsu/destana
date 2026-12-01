@@ -564,7 +564,7 @@ function renderSumber() {
   $("dibuka").textContent = new Date().toLocaleString("id-ID", { timeZone: "Asia/Makassar" }).replace(",", "") + " · v36";
 }
 
-// Input TMA dipindah ke halaman tersendiri: tmadestana/index.html (tidak ditautkan dari dashboard)
+// Input TMA dipindah ke halaman tersendiri: tma/index.html (tidak ditautkan dari dashboard)
 function tutupModal() { const m = $("modal"); if (m) m.hidden = true; }
 
 // ================= UNDUH CSV =================
