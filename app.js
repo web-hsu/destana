@@ -29,8 +29,8 @@ function toast(teks, jenis) {
 }
 
 // ----- bukti hujan "saat ini" per kecamatan: dua sumber independen harus sepakat -----
-// Open-Meteo = model (bukan alat penakar): rintik di bawah AMBANG_MODEL dianggap derau model. BMKG = prakiraan resmi, slot 3 jam terdekat.
-const AMBANG_MODEL = 0.3;          // mm/jam
+// Open-Meteo = model (bukan alat penakar). Untuk peringatan banjir lebih aman peka: 0,1 mm/jam sudah dianggap ada hujan. BMKG = prakiraan resmi, slot 3 jam terdekat.
+const AMBANG_MODEL = 0.1;          // mm/jam
 const ADA_HUJAN = /hujan|petir/i;
 const NAMA_LAPOR = ["Tidak hujan", "Ringan", "Sedang", "Lebat", "Sangat lebat"], CUACA_LAPOR = ["", "Hujan Ringan", "Hujan Sedang", "Hujan Lebat", "Hujan Lebat"];
 // laporan hujan lapangan (petugas/warga) berlaku 2 jam; menimpa estimasi model
@@ -44,7 +44,8 @@ function buktiHujan(c) {
   if (lp) return { lapor: lp, lv: lp.lv, mm: null, om: false, bm: false, n: lp.lv ? 2 : 0, status: lp.lv ? "Hujan" : "Tidak hujan" };
   if (!h || !h.jam || !h.jam.length) return null;
   const prev = h.jam[Math.min(23, h.jam.length - 1)] || 0;                     // jam terakhir yang sudah selesai
-  const mm = cu && cu.mm != null && !isNaN(cu.mm) ? Math.max(+cu.mm, 0) : prev;   // curah hujan "kini" Open-Meteo bila ada
+  const ber = h.jam.length > 24 ? (h.jam[24] || 0) : 0;                         // jam yang sedang berjalan (data jam terakhir yang selesai bisa tertinggal hingga 1 jam)
+  const mm = Math.max(prev, ber, cu && cu.mm != null && !isNaN(cu.mm) ? +cu.mm : 0);   // nilai terbesar dari: jam selesai, jam berjalan, curah hujan "kini" Open-Meteo
   const bc = cu ? (cu.bmkg ? cu.bmkg.c : (cu.sumber ? null : cu.c)) : null;
   const om = mm >= AMBANG_MODEL, bm = !!bc && ADA_HUJAN.test(bc), n = (om ? 1 : 0) + (bm ? 1 : 0);
   return { mm: mm, om: om, bm: bm, n: n, bmkg: bm ? bc : null, status: n >= 2 ? "Hujan" : n === 1 ? "Kemungkinan hujan" : "Tidak hujan" };
@@ -441,7 +442,7 @@ function tabelHujanHariIni() {
   }
   const sampai = ks.find(x => x.d);
   return '<div class="hj-bungkus' + (kecAktif ? ' gulir' : '') + '"><table class="hj-tbl"><thead><tr><th>Kecamatan</th><th>' + (kecAktif ? "Jam" : "Status hujan") + '</th><th>Curah hujan</th></tr></thead><tbody>' + isi + '</tbody></table></div>' +
-    '<div class="hj-cat"><span class="sdg">●</span> = laporan lapangan (berlaku 2 jam) atau Open-Meteo dan BMKG sepakat hujan; <span class="sdg">○</span> = hanya satu sumber. Curah hujan adalah estimasi model Open-Meteo (bukan alat penakar hujan), nilai di bawah ' + fx(AMBANG_MODEL, 1) + ' mm/jam dianggap derau model; kategori per jam mengacu BMKG. Total hari ini dihitung 00.00 s.d. ' + (sampai ? sampai.d.sampai : "jam ini") + ' WITA, pembaruan ' + esc(SNAP.diperbarui.slice(11, 16).replace(":", ".")) + '. Klik kecamatan untuk rincian per jam.</div>' +
+    '<div class="hj-cat"><span class="sdg">●</span> = laporan lapangan (berlaku 2 jam) atau Open-Meteo dan BMKG sepakat hujan; <span class="sdg">○</span> = hanya satu sumber. Curah hujan adalah estimasi model Open-Meteo (bukan alat penakar hujan), nilai di bawah ' + fx(AMBANG_MODEL, 1) + ' mm/jam dianggap tidak hujan; kategori per jam mengacu BMKG. Total hari ini dihitung 00.00 s.d. ' + (sampai ? sampai.d.sampai : "jam ini") + ' WITA, pembaruan ' + esc(SNAP.diperbarui.slice(11, 16).replace(":", ".")) + '. Klik kecamatan untuk rincian per jam.</div>' +
     '<button type="button" class="btn utama hj-lapor" data-lapor>Lapor hujan di lokasi Anda</button>';
 }
 
