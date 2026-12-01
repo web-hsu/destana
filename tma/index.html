@@ -69,4 +69,15 @@ function tutupModal() { setTimeout(() => { const f = document.querySelector("for
     const f = e.target.closest("form[data-form]"); if (!f) return;
     e.preventDefault();
     // petugas mengisi meter (koma atau titik); data dikirim ke server dalam cm
-    const teks = f.elements.m.value.trim().replace(",", "."
+    const teks = f.elements.m.value.trim().replace(",", "."), m = Number(teks);
+    if (!/^-?\d+(\.\d{1,2})?$/.test(teks) || m < -1 || m > 30) {
+      toast("Isi TMA dalam meter, -1 sampai 30, paling banyak 2 angka di belakang koma (contoh: 1,50)", "err");
+      f.elements.m.focus(); return;
+    }
+    f.elements.cm.value = Math.round(m * 100);
+    try { kirimForm(f); } catch (err) { console.error(err); toast("Gagal mengirim: " + (err && err.message || "kesalahan tidak diketahui"), "err"); }
+  });
+})();
+</script>
+</body>
+</html>
