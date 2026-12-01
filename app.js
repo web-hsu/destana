@@ -315,7 +315,7 @@ function renderBanner() {
   el.innerHTML = '<span class="chip">' + esc(r.tertinggi.toUpperCase()) + '</span>' +
     '<div><b>Tingkat siaga tertinggi di kabupaten: ' + esc(r.tertinggi) + '</b><span class="k">' + (t ? esc(t.n) + " · skor risiko " + t.skor + " dari 100" : "") + '</span></div>' +
     '<div class="ket">TMA terukur (≤ 48 jam): ' + nTma + ' dari ' + ks.length + ' kecamatan.' +
-    (nTma < ks.length ? " Tanpa TMA terukur, status dinilai dari hujan dan debit model (maksimal Waspada)." : "") + '</div>';
+    (nTma < ks.length ? " TMA yang belum diisi dihitung 0 m (Normal, kecuali hujan sangat lebat)." : "") + '</div>';
 }
 
 function renderKPI() {
@@ -448,7 +448,7 @@ function renderTabel() {
   el.innerHTML = '<table class="tb"><colgroup><col style="width:14%"><col style="width:14%"><col style="width:9%"><col style="width:10%"><col style="width:12%"><col style="width:11%"><col style="width:7%"><col style="width:12%"><col style="width:11%"></colgroup><thead><tr><th class="t">Kecamatan</th><th class="t">Cuaca</th><th>Hujan 1 jam</th><th>Hujan 24 jam</th><th>Hujan 3 hari ke depan</th><th>Debit</th><th>TMA</th><th class="c">Skor</th><th class="c">Status</th></tr></thead><tbody>' + baris +
     '</tbody><tfoot><tr><td>Kabupaten</td><td class="t"></td><td>' + fx(rataA(ks.map(k => C(k).hujan && C(k).hujan.jam1)), 1) + '</td><td>' + fx(rataA(ks.map(k => C(k).hujan && C(k).hujan.jam24)), 1) + '</td><td>' + fx(rataA(ks.map(k => C(k).hujan && C(k).hujan.h3)), 1) + '</td>' +
     '<td>' + fx(mx(c => c.debit && c.debit.now), 1) + '</td><td>' + fx(meter(mx(c => c.tma && c.tma.valid ? c.tma.cm : 0)), 2) + '</td><td></td><td></td></tr></tfoot></table>' +
-    '<p class="sm-muted" style="margin:8px 2px 0">Satuan: hujan mm, debit m³/s, TMA m (diinput petugas; 0,00 tanpa keterangan status berarti belum diisi). Baris Kabupaten: rata-rata untuk hujan, nilai tertinggi untuk debit dan TMA. Urut dari wilayah hulu ke hilir.</p>';
+    '<p class="sm-muted" style="margin:8px 2px 0">Satuan: hujan mm, debit m³/s, TMA m (diinput petugas; 0,00 tanpa keterangan status berarti belum diisi dan dihitung 0 m). Baris Kabupaten: rata-rata untuk hujan, nilai tertinggi untuk debit dan TMA. Urut dari wilayah hulu ke hilir.</p>';
 }
 
 // ================= GRAFIK SVG =================
@@ -563,7 +563,7 @@ function renderSumber() {
   $("sumber").innerHTML =
     '<p><b style="display:inline">Sumber:</b> cuaca saat ini, curah hujan terkini (1/24/72 jam), dan status hujan dari Open-Meteo (real time); prakiraan cuaca dan prakiraan curah hujan dari BMKG; debit sungai GloFAS (model); tinggi muka air (opsional) diinput petugas. Semua data direkam tiap jam di Google Sheet DESTANA sebagai riwayat.</p>' +
     '<p>Aplikasi ini alat bantu pemantauan, bukan pengganti peringatan resmi BPBD, BMKG, dan BWS.</p>';
-  $("dibuka").textContent = new Date().toLocaleString("id-ID", { timeZone: "Asia/Makassar" }).replace(",", "") + " · v38";
+  $("dibuka").textContent = new Date().toLocaleString("id-ID", { timeZone: "Asia/Makassar" }).replace(",", "") + " · v39";
 }
 
 // Input TMA dipindah ke halaman tersendiri: tma/index.html (tidak ditautkan dari dashboard)
