@@ -459,7 +459,7 @@ const hariSingkat = d => new Date(d + "T00:00:00").toLocaleDateString("id-ID", {
 function svgBatang(items, opsi) {
   const W = 560, H = 240, L = 40, R = 8, T = 24, B = 42, n = items.length, tinggi = H - T - B;
   const mk = nice(Math.max(opsi.min || 1, Math.max.apply(null, items.map(i => i.v)) * 1.08));
-  const bw = (W - L - R) / n, warna = { lalu: "#9fb3bd", ini: "#0b4a6f", depan: "#3b8fc4", model: "#a9cbe3" };
+  const bw = (W - L - R) / n, warna = { lalu: "#9fb3bd", manual: "#7b4bb5", ini: "#0b4a6f", depan: "#3b8fc4", model: "#a9cbe3" };
   let s = '<svg class="gf" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(opsi.label) + '">';
   [0, .5, 1].forEach(f => { const y = T + tinggi * (1 - f); s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y + '" y2="' + y + '" stroke="#e1e8e6"/><text x="' + (L - 5) + '" y="' + (y + 4) + '" font-size="11" fill="#5d6f78" text-anchor="end">' + fmtN(mk * f, mk < 10 ? 1 : 0) + '</text>'; });
   if (opsi.garis && opsi.garis < mk) { const y = T + tinggi * (1 - opsi.garis / mk); s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y + '" y2="' + y + '" stroke="#d92d27" stroke-dasharray="5 4"/><text x="' + (W - R) + '" y="' + (y - 4) + '" font-size="10.5" fill="#d92d27" text-anchor="end">' + esc(opsi.garisLabel) + '</text>'; }
@@ -478,20 +478,20 @@ function renderHujan() {
   const judul = '<div class="kartu-kepala"><h2>Prakiraan Curah Hujan</h2><span class="petunjuk">' + (kecAktif ? esc(kecAktif) : "rata-rata 10 kecamatan") + " · mm/hari</span></div>";
   if (!SNAP || !adaKec().length) { el.innerHTML = judul + '<div class="kosong">' + esc(pesanData()) + '</div>'; return; }
   let seri;
-  if (sel && sel.hujan) seri = sel.hujan.harian.map(x => ({ d: x.d, v: x.mm }));
-  else { const per = {}; adaKec().forEach(k => (C(k).hujan ? C(k).hujan.harian : []).forEach(x => (per[x.d] = per[x.d] || []).push(x.mm))); seri = Object.keys(per).sort().map(d => ({ d: d, v: rataA(per[d]) })); }
+  if (sel && sel.hujan) seri = sel.hujan.harian.map(x => ({ d: x.d, v: x.mm, manual: x.manual }));
+  else { const per = {}, man = {}; adaKec().forEach(k => (C(k).hujan ? C(k).hujan.harian : []).forEach(x => { (per[x.d] = per[x.d] || []).push(x.mm); if (x.manual) man[x.d] = true; })); seri = Object.keys(per).sort().map(d => ({ d: d, v: rataA(per[d]), manual: man[d] })); }
   if (!seri.length) { el.innerHTML = judul + '<div class="kosong">Data hujan belum tersedia.</div>'; return; }
   // hari setelah hari ini: prakiraan BMKG (jangkauan sekitar 3 hari); di luar jangkauan BMKG tetap memakai model Open-Meteo
   const prak = {}; (sel ? [sel] : adaKec().map(k => C(k))).forEach(c => ((c.hujan && c.hujan.prak) || []).forEach(x => (prak[x.d] = prak[x.d] || []).push(x.mm)));
   let adaModel = false, adaBmkg = false;
   seri.forEach(x => {
-    x.k = x.d < hariIni ? "lalu" : x.d === hariIni ? "ini" : "depan";
+    x.k = x.d < hariIni ? (x.manual ? "manual" : "lalu") : x.d === hariIni ? "ini" : "depan";
     if (x.d > hariIni) { if (prak[x.d]) { x.v = rataA(prak[x.d]); adaBmkg = true; } else { x.k = "model"; adaModel = true; } }
   });
   const mx = seri.reduce((m, x) => x.v > m.v ? x : m, seri[0]);
   el.innerHTML = judul + svgBatang(seri, { label: "Curah hujan harian", dec: 1, min: 20, garis: 50, garisLabel: "lebat 50 mm/hari" }) +
-    '<div class="gf-legenda"><span><i style="background:#9fb3bd"></i>Beberapa hari lalu</span><span><i style="background:#0b4a6f"></i>Hari ini</span><span><i style="background:#3b8fc4"></i>Prakiraan BMKG</span>' + (adaModel ? '<span><i style="background:#a9cbe3"></i>Model Open-Meteo</span>' : "") + '</div>' +
-    '<p class="catatan-kecil">Hari dengan hujan tertinggi: ' + esc(hariSingkat(mx.d)) + " " + tglPendek(mx.d) + " (" + fmtN(mx.v, 1) + " mm). Sumber: curah hujan hari lalu dan hari ini dari Open-Meteo; prakiraan hari berikutnya dari BMKG" + (adaModel ? " (hari di luar jangkauan BMKG memakai model Open-Meteo)" : "") + "; garis merah = batas hujan lebat BMKG per hari.</p>";
+    '<div class="gf-legenda"><span><i style="background:#9fb3bd"></i>Beberapa hari lalu</span>' + (seri.some(x => x.k === "manual") ? '<span><i style="background:#7b4bb5"></i>' + (kecAktif ? "Input manual" : "Ada input manual") + '</span>' : "") + '<span><i style="background:#0b4a6f"></i>Hari ini</span><span><i style="background:#3b8fc4"></i>Prakiraan BMKG</span>' + (adaModel ? '<span><i style="background:#a9cbe3"></i>Model Open-Meteo</span>' : "") + '</div>' +
+    '<p class="catatan-kecil">Hari dengan hujan tertinggi: ' + esc(hariSingkat(mx.d)) + " " + tglPendek(mx.d) + " (" + fmtN(mx.v, 1) + " mm). Sumber: curah hujan hari lalu dari input manual petugas bila ada, selain itu Open-Meteo; hari ini dari Open-Meteo; prakiraan hari berikutnya dari BMKG" + (adaModel ? " (hari di luar jangkauan BMKG memakai model Open-Meteo)" : "") + "; garis merah = batas hujan lebat BMKG per hari.</p>";
 }
 
 function renderJam() {
@@ -561,9 +561,9 @@ function renderDebit() {
 // ================= SUMBER & KAKI =================
 function renderSumber() {
   $("sumber").innerHTML =
-    '<p><b style="display:inline">Sumber:</b> cuaca saat ini, curah hujan terkini (1/24/72 jam), dan status hujan dari Open-Meteo (real time); prakiraan cuaca dan prakiraan curah hujan dari BMKG; debit sungai GloFAS (model); tinggi muka air (opsional) diinput petugas. Semua data direkam tiap jam di Google Sheet DESTANA sebagai riwayat.</p>' +
+    '<p><b style="display:inline">Sumber:</b> cuaca saat ini, curah hujan terkini (1/24/72 jam), dan status hujan dari Open-Meteo (real time), diganti input manual petugas untuk tanggal yang sudah diinput; prakiraan cuaca dan prakiraan curah hujan dari BMKG; debit sungai GloFAS (model); tinggi muka air (opsional) diinput petugas. Semua data direkam tiap jam di Google Sheet DESTANA sebagai riwayat.</p>' +
     '<p>Aplikasi ini alat bantu pemantauan, bukan pengganti peringatan resmi BPBD, BMKG, dan BWS.</p>';
-  $("dibuka").textContent = new Date().toLocaleString("id-ID", { timeZone: "Asia/Makassar" }).replace(",", "") + " · v39";
+  $("dibuka").textContent = new Date().toLocaleString("id-ID", { timeZone: "Asia/Makassar" }).replace(",", "") + " · v40";
 }
 
 // Input TMA dipindah ke halaman tersendiri: tma/index.html (tidak ditautkan dari dashboard)
