@@ -13,6 +13,12 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <link rel="stylesheet" href="style.css?v=62">
+  <style>
+    /* Tampilan web saja: judul hero Home rata kiri seperti halaman lain. Tidak berlaku saat ekspor JPG/PDF (body.ekspor). */
+    body:not(.ekspor) .kop { display: flex; align-items: center; justify-content: space-between; }
+    body:not(.ekspor) .kop .judul { flex: 1 1 auto; margin: 0; text-align: left; }
+    body:not(.ekspor) .kop .judul .waktu { justify-content: flex-start; text-align: left; }
+  </style>
 </head>
 <body>
 
