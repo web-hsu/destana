@@ -34,7 +34,7 @@ const adaKec = () => KEC.filter(k => C(k));
 const meter = cm => cm == null || cm === "" || isNaN(cm) ? null : Math.round(cm * 10) / 1000;
 
 // ================= PETA =================
-const map = L.map("map", { attributionControl: false, zoomControl: false, preferCanvas: true, zoomSnap: 0.25, zoomDelta: 0.5, scrollWheelZoom: false, dragging: !L.Browser.mobile }).setView([-2.42, 115.2], 10);
+const map = L.map("map", { attributionControl: false, zoomControl: false, preferCanvas: true, zoomSnap: 0.05, zoomDelta: 0.5, scrollWheelZoom: false, dragging: !L.Browser.mobile }).setView([-2.42, 115.2], 10);
 L.control.zoom({ position: "bottomright" }).addTo(map);
 map.on("click", () => map.scrollWheelZoom.enable());
 map.on("mouseout", () => map.scrollWheelZoom.disable());
@@ -252,20 +252,24 @@ function warnaiPeta() { Object.keys(poligonKec).forEach(n => poligonKec[n].setSt
 
 function opsiPandang() {
   const w = map.getSize().x;
-  return { paddingTopLeft: [w > 1000 ? 395 : 12, 10], paddingBottomRight: [w > 1000 ? 175 : 12, w > 1000 ? 200 : 14], maxZoom: 14, animate: false };
+  // ruang bawah mengikuti tinggi nyata panel "Hujan Per Jam" (bila menumpang di atas peta) agar wilayah tidak tertutup
+  const j = $("kJam");
+  const bawah = j && getComputedStyle(j).position === "absolute" ? Math.max(14, Math.ceil(map.getContainer().getBoundingClientRect().bottom - j.getBoundingClientRect().top) + 10) : 14;
+  return { paddingTopLeft: [w > 1000 ? 395 : 12, 10], paddingBottomRight: [w > 1000 ? 175 : 12, bawah], maxZoom: 14, animate: false };
 }
 function paskanPeta(animasi) {
   if (!map.getContainer().offsetWidth) return;   // peta sedang disembunyikan
   map.invalidateSize({ pan: false });
   const o = opsiPandang(), b = kecAktif ? poligonKec[kecAktif].getBounds() : batasKab.getBounds();
   try {
-    // cari zoom terbesar (kelipatan 0,25) yang masih memuat seluruh wilayah di area yang tidak tertutup kartu
+    // cari zoom terbesar (kelipatan 0,05) yang masih memuat seluruh wilayah di area yang tidak tertutup kartu
     const sz = map.getSize(), pl = o.paddingTopLeft, pr = o.paddingBottomRight;
-    const perbesar = kecAktif ? 1 : 1.1;   // tampilan seluruh kabupaten diperbesar sedikit agar tidak bertumpuk
-    const aw = (sz.x - pl[0] - pr[0]) * perbesar, ah = (sz.y - pl[1] - pr[1]) * perbesar;
-    if (aw < 100 * perbesar || ah < 100 * perbesar) throw new Error("area kecil");
+    const perbesar = kecAktif ? 1 : 1.1;   // lebar boleh dilebihi sedikit agar nama kecamatan tidak bertumpuk; tinggi tidak, agar tidak tertutup panel bawah
+    const aw = (sz.x - pl[0] - pr[0]) * perbesar, ah = sz.y - pl[1] - pr[1];
+    if (aw < 100 * perbesar || ah < 100) throw new Error("area kecil");
     let z = 8;
-    for (let t = 14.5; t >= 8; t -= 0.25) {
+    for (let i = 290; i >= 160; i--) {
+      const t = i / 20;
       const a = map.project(b.getNorthWest(), t), c = map.project(b.getSouthEast(), t);
       if (Math.abs(c.x - a.x) <= aw && Math.abs(c.y - a.y) <= ah) { z = t; break; }
     }
@@ -563,7 +567,7 @@ function renderSumber() {
   $("sumber").innerHTML =
     '<p><b style="display:inline">Sumber:</b> cuaca saat ini, curah hujan terkini (1/24/72 jam), dan status hujan dari Open-Meteo (real time), diganti input manual petugas untuk tanggal yang sudah diinput; prakiraan cuaca dan prakiraan curah hujan dari BMKG; debit sungai GloFAS (model); tinggi muka air (opsional) diinput petugas. Semua data direkam tiap jam di Google Sheet DESTANA sebagai riwayat.</p>' +
     '<p>Aplikasi ini alat bantu pemantauan, bukan pengganti peringatan resmi BPBD, BMKG, dan BWS.</p>';
-  $("dibuka").textContent = new Date().toLocaleString("id-ID", { timeZone: "Asia/Makassar" }).replace(",", "") + " · v43";
+  $("dibuka").textContent = new Date().toLocaleString("id-ID", { timeZone: "Asia/Makassar" }).replace(",", "") + " · v44";
 }
 
 // Input TMA dipindah ke halaman tersendiri: tma/index.html (tidak ditautkan dari dashboard)
@@ -705,7 +709,8 @@ $("btPdf").addEventListener("click", () => ekspor("pdf"));
 window.addEventListener("beforeprint", () => { map.invalidateSize({ pan: false }); paskanPeta(false); });
 window.addEventListener("afterprint", () => { map.invalidateSize({ pan: false }); paskanPeta(false); });
 // tinggi peta mengikuti tinggi kartu kiri; sesuaikan ulang bila tinggi berubah
-if (window.ResizeObserver) { let _ro; new ResizeObserver(() => { clearTimeout(_ro); _ro = setTimeout(() => { paskanPeta(false); aturLabel(); }, 150); }).observe(document.querySelector(".peta-badan")); }
+if (window.ResizeObserver) { let _ro; const ro = new ResizeObserver(() => { clearTimeout(_ro); _ro = setTimeout(() => { paskanPeta(false); aturLabel(); }, 150); });
+  ro.observe(document.querySelector(".peta-badan")); ro.observe($("kJam")); }
 let _rs; window.addEventListener("resize", () => { clearTimeout(_rs); _rs = setTimeout(() => { paskanPeta(false); aturLabel(); }, 200); });
 
 // ================= MULAI =================
