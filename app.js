@@ -28,15 +28,28 @@ function toast(teks, jenis) {
   clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove("tampil"), jenis === "err" ? 6500 : 3500);
 }
 
-// Kondisi cuaca harus selaras dengan data hujan: kode cuaca model bisa "cerah/berawan" padahal hujan jam terakhir > 0 atau BMKG menyebut hujan.
+// ----- bukti hujan "saat ini" per kecamatan: dua sumber independen harus sepakat -----
+// Open-Meteo = model (bukan alat penakar): rintik di bawah AMBANG_MODEL dianggap derau model. BMKG = prakiraan resmi, slot 3 jam terdekat.
+const AMBANG_MODEL = 0.3;          // mm/jam
 const ADA_HUJAN = /hujan|petir/i;
+function buktiHujan(c) {
+  const h = c && c.hujan, cu = c && c.cuaca;
+  if (!h || !h.jam || !h.jam.length) return null;
+  const prev = h.jam[Math.min(23, h.jam.length - 1)] || 0;                     // jam terakhir yang sudah selesai
+  const mm = cu && cu.mm != null && !isNaN(cu.mm) ? Math.max(+cu.mm, 0) : prev;   // curah hujan "kini" Open-Meteo bila ada
+  const bc = cu ? (cu.bmkg ? cu.bmkg.c : (cu.sumber ? null : cu.c)) : null;
+  const om = mm >= AMBANG_MODEL, bm = !!bc && ADA_HUJAN.test(bc), n = (om ? 1 : 0) + (bm ? 1 : 0);
+  return { mm: mm, om: om, bm: bm, n: n, bmkg: bm ? bc : null, status: n >= 2 ? "Hujan" : n === 1 ? "Kemungkinan hujan" : "Tidak hujan" };
+}
+// Kondisi cuaca tidak boleh bertentangan dengan bukti hujan (kode cuaca model sering "cerah/berawan" padahal hujan).
 function selaraskanCuaca(c) {
   c._sel = true;
-  const cu = c.cuaca; if (!cu || ADA_HUJAN.test(cu.c || "")) return;
-  const h = c.hujan || {}, mm = Math.max(+cu.mm || 0, +h.jam1 || 0), bm = cu.bmkg && ADA_HUJAN.test(cu.bmkg.c || "") ? cu.bmkg.c : null;
-  if (mm < 0.1 && !bm) return;
+  const cu = c.cuaca;
+  if (cu && cu.model) { cu.c = cu.model; delete cu.model; }                    // batalkan koreksi lama dari backend versi sebelumnya
+  c.bukti = buktiHujan(c);
+  const b = c.bukti; if (!cu || !b || !b.n || ADA_HUJAN.test(cu.c || "")) return;
   cu.model = cu.c;
-  cu.c = mm >= 10 ? "Hujan Lebat" : mm >= 5 ? "Hujan Sedang" : mm >= 0.1 ? "Hujan Ringan" : bm;
+  cu.c = b.om ? (b.mm >= 10 ? "Hujan Lebat" : b.mm >= 5 ? "Hujan Sedang" : "Hujan Ringan") : b.bmkg;
 }
 const C = k => { const c = (SNAP && SNAP.kec) ? SNAP.kec[k] || null : null; if (c && !c._sel) selaraskanCuaca(c); return c; };
 const adaKec = () => KEC.filter(k => C(k));
@@ -372,16 +385,16 @@ function renderIndikator() {
 // ----- hujan hari ini (sudah dan sedang terjadi) per kecamatan -----
 function hujanHariIni(c) {
   const h = c && c.hujan; if (!h || !h.jam || !h.jamMulai) return null;
-  const t0 = new Date(h.jamMulai + ":00Z").getTime(), hari = tglWITA(0), iIni = Math.min(23, h.jam.length - 1);
+  // Open-Meteo: nilai berlabel HH.00 adalah total hujan 1 jam SEBELUM HH.00. Hari dan rentang jam dihitung dari awal interval.
+  const t0 = new Date(h.jamMulai + ":00Z").getTime(), hari = tglWITA(0), iIni = Math.min(23, h.jam.length - 1), HH = ms => new Date(ms).toISOString().slice(11, 13);
   let tot = 0; const list = [];
   for (let i = 0; i <= iIni; i++) {
-    const iso = new Date(t0 + i * 36e5).toISOString();
-    if (iso.slice(0, 10) !== hari) continue;
+    const akhir = t0 + i * 36e5, awal = akhir - 36e5;
+    if (new Date(awal).toISOString().slice(0, 10) !== hari) continue;
     const mm = h.jam[i] || 0; tot += mm;
-    if (mm >= 0.1) list.push({ j: iso.slice(11, 13) + ".00", mm: mm });
+    if (mm >= 0.1) list.push({ j: HH(awal) + ".00–" + HH(akhir) + ".00", mm: mm });
   }
-  const kini = h.jam[iIni] || 0;   // intensitas jam ini (mm/jam)
-  return { tot: tot, n: list.length, awal: list.length ? list[0].j : null, kini: kini, sedang: kini >= 0.1, list: list };
+  return { tot: tot, n: list.length, awal: list.length ? list[0].j : null, kini: h.jam[iIni] || 0, list: list, sampai: HH(t0 + iIni * 36e5) + ".00" };
 }
 const KAT_KELAS = mm => mm < 0.1 ? 0 : mm < 5 ? 1 : mm < 20 ? 2 : mm < 50 ? 3 : 4;
 const KATEGORI_HARIAN = mm => mm < 0.1 ? "Tidak hujan" : mm < 5 ? "Sangat ringan" : mm < 20 ? "Ringan" : mm < 50 ? "Sedang" : mm < 100 ? "Lebat" : mm < 150 ? "Sangat lebat" : "Ekstrem";
@@ -391,25 +404,28 @@ const KATEGORI_JAM = v => v < 0.1 ? "Tidak hujan" : v < 1 ? "Sangat ringan" : v 
 const SATUAN_JAM = ' <span class="sat">mm/jam</span>';
 function tabelHujanHariIni() {
   if (!SNAP) return '<span style="color:#5d6f78">' + esc(pesanData()) + '</span>';
-  const ks = (kecAktif ? [kecAktif] : adaKec().slice()).map(k => ({ k: k, d: hujanHariIni(C(k)) }));
+  const ks = (kecAktif ? [kecAktif] : adaKec().slice()).map(k => ({ k: k, d: hujanHariIni(C(k)), b: C(k) && C(k).bukti }));
   if (!ks.some(x => x.d)) return '<span style="color:#5d6f78">' + ((SNAP.galat || []).some(g => /hujan/i.test(g)) ? 'Data hujan sementara gagal diambil dari Open-Meteo. Sistem mencoba lagi otomatis pada pembaruan berikutnya (sekitar 1 jam), atau muat ulang halaman beberapa menit lagi.' : 'Data hujan per jam belum tersedia. Perbarui Kode.gs ke versi terbaru lalu deploy versi baru.') + '</span>';
   ks.sort((a, b) => noAliran(a.k) - noAliran(b.k) || a.k.localeCompare(b.k));
+  const tanda = b => !b ? "" : b.n >= 2 ? '<span class="sdg" title="Open-Meteo dan BMKG sepakat hujan">●</span> ' : b.n === 1 ? '<span class="sdg" title="hanya satu sumber yang menyatakan hujan">○</span> ' : "";
+  const chip = b => b.n >= 2 ? '<span class="kat k' + KAT_KELAS_JAM(b.mm) + '">' + KATEGORI_JAM(b.mm) + '</span>' : '<span class="kat kx">Mungkin hujan</span>';
   let isi;
   if (kecAktif) {
-    const d = ks[0].d;
+    const x = ks[0], d = x.d, b = x.b;
     isi = !d || !d.n ? '<tr class="nol"><td>' + esc(kecAktif) + '</td><td colspan="2">Belum ada hujan hari ini</td></tr>'
-      : d.list.map((x, i) => '<tr><td>' + (i ? "" : esc(kecAktif)) + '</td><td>' + x.j + '</td><td><b>' + fx(x.mm, 1) + '</b>' + SATUAN_JAM + '</td></tr>').join("") +
-        '<tr class="tot"><td>Total hari ini</td><td>' + d.n + ' jam' + (d.sedang ? ' <span class="sdg">●</span>' : "") + '</td><td><b>' + fx(d.tot, 1) + '</b> mm <span class="kat k' + KAT_KELAS(d.tot) + '">' + KATEGORI_HARIAN(d.tot) + '</span></td></tr>';
+      : d.list.map((q, i) => '<tr><td>' + (i ? "" : esc(kecAktif)) + '</td><td>' + q.j + '</td><td><b>' + fx(q.mm, 1) + '</b>' + SATUAN_JAM + '</td></tr>').join("") +
+        '<tr class="tot"><td>Total hari ini</td><td>' + d.n + ' jam ' + tanda(b) + '</td><td><b>' + fx(d.tot, 1) + '</b> mm <span class="kat k' + KAT_KELAS(d.tot) + '">' + KATEGORI_HARIAN(d.tot) + '</span></td></tr>';
   } else {
     isi = ks.map(x => {
-      const d = x.d;
-      if (!d) return '<tr class="nol"><td>' + esc(x.k) + '</td><td colspan="2">Data belum tersedia</td></tr>';
-      if (!d.n) return '<tr class="nol"><td>' + esc(x.k) + '</td><td colspan="2">Belum ada hujan hari ini</td></tr>';
-      return '<tr><td>' + esc(x.k) + '</td><td>' + (d.sedang ? '<span class="sdg" title="sedang hujan">●</span> ' : "") + '<span class="kat k' + KAT_KELAS_JAM(d.kini) + '">' + KATEGORI_JAM(d.kini) + '</span></td><td><b>' + fx(d.kini, 1) + '</b>' + SATUAN_JAM + '</td></tr>';
+      const d = x.d, b = x.b;
+      if (!d || !b) return '<tr class="nol"><td>' + esc(x.k) + '</td><td colspan="2">Data belum tersedia</td></tr>';
+      if (!b.n) return '<tr class="nol"><td>' + esc(x.k) + '</td><td colspan="2">' + (d.n ? 'Tidak hujan saat ini (hari ini ' + fx(d.tot, 1) + ' mm)' : 'Belum ada hujan hari ini') + '</td></tr>';
+      return '<tr><td>' + esc(x.k) + '</td><td>' + tanda(b) + chip(b) + '</td><td><b>' + fx(b.mm, 1) + '</b>' + SATUAN_JAM + '</td></tr>';
     }).join("");
   }
+  const sampai = ks.find(x => x.d);
   return '<div class="hj-bungkus' + (kecAktif ? ' gulir' : '') + '"><table class="hj-tbl"><thead><tr><th>Kecamatan</th><th>' + (kecAktif ? "Jam" : "Status hujan") + '</th><th>Curah hujan</th></tr></thead><tbody>' + isi + '</tbody></table></div>' +
-    '<div class="hj-cat"><span class="sdg">●</span> = sedang hujan. Status = kategori intensitas jam ini, curah hujan dalam mm/jam (kategori per jam mengacu BMKG). Data 00.00 s.d. jam ini (WITA), pembaruan ' + esc(SNAP.diperbarui.slice(11, 16).replace(":", ".")) + '. Jam hujan ≥ 0,1 mm. Estimasi model; klik kecamatan untuk rincian.</div>';
+    '<div class="hj-cat"><span class="sdg">●</span> = Open-Meteo dan BMKG sepakat hujan; <span class="sdg">○</span> = hanya satu sumber. Curah hujan adalah estimasi model Open-Meteo (bukan alat penakar hujan), nilai di bawah ' + fx(AMBANG_MODEL, 1) + ' mm/jam dianggap derau model; kategori per jam mengacu BMKG. Total hari ini dihitung 00.00 s.d. ' + (sampai ? sampai.d.sampai : "jam ini") + ' WITA, pembaruan ' + esc(SNAP.diperbarui.slice(11, 16).replace(":", ".")) + '. Klik kecamatan untuk rincian per jam.</div>';
 }
 
 // ----- kartu di atas peta -----
