@@ -181,6 +181,27 @@
   </div>
 </footer>
 
+<div class="modal" id="modal" hidden>
+  <div class="modal-kotak" role="dialog" aria-modal="true" aria-labelledby="lpJudul">
+    <div class="modal-kepala"><h2 id="lpJudul">Lapor Hujan Saat Ini</h2><button type="button" class="tutup" data-tutup aria-label="Tutup">&times;</button></div>
+    <form class="form-banjir" id="formLapor">
+      <label>Kecamatan<select id="lpKec" required></select></label>
+      <label>Kondisi hujan saat ini
+        <select id="lpInt">
+          <option value="Tidak hujan">Tidak hujan</option>
+          <option value="Ringan">Ringan (gerimis / hujan kecil)</option>
+          <option value="Sedang">Sedang</option>
+          <option value="Lebat" selected>Lebat (deras, jarak pandang menurun)</option>
+          <option value="Sangat lebat">Sangat lebat (sangat deras, disertai petir/angin)</option>
+        </select></label>
+      <label>Nama pelapor (opsional)<input type="text" id="lpNama" maxlength="60" autocomplete="name"></label>
+      <label>Catatan (opsional)<input type="text" id="lpCat" maxlength="120" placeholder="mis. jalan mulai tergenang"></label>
+      <p class="petunjuk">Laporan berlaku 2 jam dan hanya mengubah tampilan hujan saat ini di kecamatan tersebut; tidak mengubah skor risiko banjir.</p>
+      <button type="submit" id="lpKirim">Kirim laporan</button>
+    </form>
+  </div>
+</div>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
