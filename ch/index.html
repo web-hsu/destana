@@ -36,7 +36,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--brand2);border-c
 .btn.kecil{padding:5px 10px;font-size:13px}
 .btn.bahaya{color:var(--err)}
 .kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
-.kpi div{background:#fff;border:1px solid var(--garis);border-radius:14px;padding:14px 16px}
+.kpi>div{background:#fff;border:1px solid var(--garis);border-radius:14px;padding:14px 16px}
 .kpi .lb{font-size:12px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:var(--muted)}
 .kpi .n{font-size:28px;font-weight:800;line-height:1.2}
 .kpi .n small{font-size:14px;font-weight:600;color:var(--muted);margin-left:3px}
@@ -64,6 +64,11 @@ tfoot td{font-weight:700;background:#f6f9f8}
 .lencana{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;color:#fff;background:#8aa0ab}
 .lencana.k1{background:#7f98a5}.lencana.k2{background:#2e86c1}.lencana.k3{background:#e08a00}.lencana.k4{background:#d92d27}
 .kosong-teks{padding:24px 12px;text-align:center;color:var(--muted)}
+.modal-sandi{position:fixed;inset:0;z-index:2000;background:rgba(15,32,45,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+.modal-sandi form{background:#fff;border-radius:16px;padding:22px;width:100%;max-width:380px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.modal-sandi h3{margin:0 0 4px;font-size:19px}.modal-sandi p{margin:0 0 14px;color:var(--muted);font-size:14px}
+.modal-sandi input{width:100%;margin-bottom:8px}.modal-sandi .gl{color:var(--err);font-size:13px;min-height:18px;margin-bottom:8px}
+.modal-sandi .aks{display:flex;gap:10px}.modal-sandi .aks .btn{flex:1;min-height:44px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);max-width:min(480px,92vw);padding:11px 18px;border-radius:10px;font-weight:600;color:#fff;opacity:0;pointer-events:none;transition:.25s;box-shadow:0 6px 24px rgba(0,0,0,.35);z-index:50}
 .toast.tampil{opacity:1;transform:translate(-50%,0)}.toast.ok{background:var(--ok)}.toast.err{background:var(--err)}
 .kaki{margin-top:8px}.kaki a{color:var(--brand)}
@@ -121,9 +126,68 @@ nav.tab button.aktif span{font-weight:800}
 .kaki{text-align:center}
 }
 @media(max-width:360px){.kpi .n{font-size:21px}.tbl-in td.kec{font-size:16px}.tbl-in td.st{font-size:11px;padding:3px 8px}.tbl-in input{font-size:17px}}
+/* ===== desktop: tampilan sama dengan halaman depan (bilah atas, menu, judul biru, footer) ===== */
+.web-only{display:none}
+.w-top{background:#0f2a4a;color:#cbd5e1;font-size:12px;letter-spacing:.5px;text-transform:uppercase}
+.w-top-in{max-width:1280px;margin:0 auto;padding:9px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.w-wkt{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.w-top .jam{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#4ade80;font-weight:700;white-space:nowrap}
+.w-top .w-sp{opacity:.6}
+.w-nav{position:sticky;top:0;z-index:1200;background:rgba(255,255,255,.97);border-bottom:1px solid #dbe3ee;box-shadow:0 2px 10px rgba(15,42,74,.06)}
+.w-nav-in{max-width:1280px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.w-merek{display:flex;align-items:center;gap:28px}.w-merek img{height:52px;width:auto}
+.w-menu{display:flex;gap:6px}
+.w-menu a{padding:10px 18px;border-radius:10px;font-size:15px;font-weight:500;color:#334155;text-decoration:none;transition:background .15s,color .15s}
+.w-menu a:hover{background:#f1f5f9;color:#0f172a}
+.w-cta{padding:10px 18px;border:1px solid #dbe3ee;border-radius:10px;font-size:14px;font-weight:600;color:#0f172a;text-decoration:none;background:#fff;box-shadow:0 2px 8px rgba(15,23,42,.05)}
+.w-cta:hover{border-color:#c2410c;color:#c2410c}
+.w-pagebar{background:linear-gradient(135deg,#0b3a6b 0%,#1246a8 60%,#1d62d6 100%);color:#fff;position:relative;overflow:hidden;min-height:180px;display:flex;align-items:center}
+.w-pagebar::after{content:"";position:absolute;right:-90px;top:-150px;width:420px;height:420px;border-radius:50%;background:rgba(255,255,255,.07)}
+.w-pagebar-in{max-width:1280px;width:100%;margin:0 auto;padding:24px 20px;position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:28px;box-sizing:border-box}
+.w-crumb{font-size:13px;color:#c7d8f2;display:flex;gap:8px;align-items:center}
+.w-crumb a{color:#c7d8f2;text-decoration:none}.w-crumb a:hover{color:#fff;text-decoration:underline}
+.w-crumb b{color:#ffd9a8;font-weight:600}
+.w-pagebar h1{margin:10px 0 0;font-size:38px;line-height:1.15;font-weight:800;letter-spacing:-.3px}
+.w-pagebar p{margin:8px 0 0;font-size:15px;color:#dbe8fb;max-width:760px}
+.w-pb-logo{flex:none;max-height:72px;max-width:230px;width:auto;object-fit:contain;filter:drop-shadow(0 4px 10px rgba(0,0,0,.25))}
+.kaki-web{background:#10201f;color:#e8f0ee;margin-top:8px}
+.kaki-isi{max-width:1280px;margin:0 auto;padding:20px;display:grid;grid-template-columns:1.1fr 1.1fr 1.4fr auto;gap:22px;align-items:center}
+.kaki-isi b{display:block;font-size:16px}.kaki-isi span{display:block;color:#a9bdb8;font-size:13px}
+.kaki-isi .merek b{font-size:22px;letter-spacing:3px}.kaki-isi .kaki-sumber b{font-size:13.5px;font-weight:600}
+@media(min-width:721px){
+.web-only{display:block}
+body{background:#fff}
+header.kop,.kaki{display:none}
+.wrap{max-width:1280px;padding:24px 20px 40px;background:transparent}
+nav.tab{position:static;display:inline-flex;gap:6px;padding:5px;margin-bottom:18px;background:#fff;border:1px solid #dbe3ee;border-radius:12px;box-shadow:0 2px 10px rgba(15,42,74,.06)}
+nav.tab button{flex:none;padding:10px 26px;color:#334155;font-weight:500}
+nav.tab button:hover{background:#f1f5f9;color:#0f172a}
+nav.tab button.aktif{background:#fde9d6;color:#c2410c;font-weight:700;box-shadow:none}
+.kartu{border-radius:12px;box-shadow:0 1px 3px rgba(16,32,31,.06)}
+.kpi{grid-template-columns:repeat(4,1fr)}
+}
+@media(max-width:720px){.w-top,.w-nav,.w-pagebar,.kaki-web{display:none!important}}
+@media(max-width:1000px) and (min-width:721px){.kaki-isi{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
+<div class="web-only w-top"><div class="w-top-in">
+  <span id="wTgl">—</span>
+  <span class="w-wkt"><span>Standar Waktu Indonesia</span><b class="jam" id="wJam">00 : 00 : 00 WITA</b><span class="w-sp">/</span><b class="jam" id="wUtc">00 : 00 : 00 UTC</b></span>
+</div></div>
+<nav class="web-only w-nav" aria-label="Menu utama"><div class="w-nav-in">
+  <a class="w-merek" href="../#home"><img src="../logo-pemda-tegak.png?v=1" alt="Logo Pemerintah Kabupaten Hulu Sungai Utara"><img src="../logo-bpbd.png?v=1" alt="Logo BPBD Hulu Sungai Utara"></a>
+  <div class="w-menu"><a href="../#home">Home</a><a href="../#peta">Peta</a><a href="../#data">Data</a><a href="../#download">Download</a></div>
+  <a class="w-cta" href="../#download">Unduh Laporan</a>
+</div></nav>
+<div class="web-only w-pagebar"><div class="w-pagebar-in">
+  <div>
+    <div class="w-crumb"><a href="../#home">Home</a><span>/</span><b>Curah Hujan</b></div>
+    <h1>Curah Hujan</h1>
+    <p>Dashboard, input curah hujan harian pos hujan, dan rekap curah hujan tiap kecamatan dari hulu ke hilir.</p>
+  </div>
+  <img class="w-pb-logo" src="../logo-bangkit.png" alt="Logo Bangkit Hulu Sungai Utara">
+</div></div>
 <div class="wrap">
   <header class="kop">
     <img src="../logo-pemda-tegak.png?v=1" alt="Logo Pemerintah Kabupaten Hulu Sungai Utara" onerror="this.style.display='none'">
@@ -186,10 +250,28 @@ nav.tab button.aktif span{font-weight:800}
 
   <p class="kaki"><a href="../">← Kembali ke dashboard DESTANA</a></p>
 </div>
+<footer class="web-only kaki-web"><div class="kaki-isi">
+  <div class="merek"><b>DESTANA</b><span>Desa Tangguh Bencana</span></div>
+  <div><b>Analisis Bahaya Banjir</b><span>Kabupaten Hulu Sungai Utara</span></div>
+  <div class="kaki-sumber"><span>Sumber:</span><b>BMKG · EWS PSDA Kalsel · Open-Meteo · GloFAS · Petugas Lapangan</b></div>
+  <div style="font-size:13px;color:#a9bdb8;text-align:right">Pos hujan: petugas lapangan</div>
+</div></footer>
+<div class="modal-sandi" id="mSandi" hidden role="dialog" aria-modal="true" aria-labelledby="mSandiJ">
+  <form id="fSandi" autocomplete="off">
+    <h3 id="mSandiJ">Khusus petugas</h3>
+    <p>Masukkan sandi untuk mengisi atau menghapus data TMA. Melihat dashboard dan rekap tidak memerlukan sandi.</p>
+    <input type="password" id="inSandi" placeholder="Sandi" autocomplete="current-password" required>
+    <div class="gl" id="glSandi" role="alert"></div>
+    <div class="aks"><button type="button" class="btn" id="btSandiBatal">Batal</button><button type="submit" class="btn utama" id="btSandiOk">Masuk</button></div>
+  </form>
+</div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="../data-modul.js"></script>
 <script>
+(function(){var j=document.getElementById("wJam"),u=document.getElementById("wUtc"),t=document.getElementById("wTgl");if(!j)return;var d2=function(n){return String(n).padStart(2,"0")};
+function k(){var n=new Date();t.textContent=n.toLocaleDateString("id-ID",{timeZone:"Asia/Makassar",weekday:"long",day:"numeric",month:"long",year:"numeric"});j.textContent=n.toLocaleTimeString("id-ID",{timeZone:"Asia/Makassar",hour12:false,hour:"2-digit",minute:"2-digit",second:"2-digit"}).replace(/[.:]/g," : ")+" WITA";u.textContent=d2(n.getUTCHours())+" : "+d2(n.getUTCMinutes())+" : "+d2(n.getUTCSeconds())+" UTC"}
+k();setInterval(k,1000)})();
 (function () {
 "use strict";
 // Urutan hulu ke hilir (sama dengan dashboard utama)
@@ -198,6 +280,7 @@ const BATAS_HARI = 90, MAKS_MM = 600;
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
 const API = (typeof API_BANJIR !== "undefined" && API_BANJIR) ? API_BANJIR : (localStorage.getItem("destanaApi") || "");
+let SANDI = ""; try { SANDI = sessionStorage.getItem("chSandi") || ""; } catch (e) {}
 let DATA = {};            // {kecamatan: {tanggal: {mm, lama, waktu, catatan}}}
 let dimuat = false;
 
@@ -242,16 +325,44 @@ function siapkanApi() {
   $("apiSimpan").onclick = () => { const v = $("apiIn").value.trim(); if (/^https:\/\/script\.google\.com\//.test(v)) { localStorage.setItem("destanaApi", v); location.reload(); } else toast("Alamat tidak valid", "err"); };
 }
 async function kirim(tgl, data, catatan) {
-  const r = await fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ aksi: "ch", tgl: tgl, data: data, catatan: catatan || "" }) });
+  const r = await fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ aksi: "ch", sandi: SANDI, tgl: tgl, data: data, catatan: catatan || "" }) });
   const j = await r.json();
-  if (j.error) throw new Error(j.error);
+  if (j.error) { if (/^Sandi/.test(j.error)) keluarMasuk(); throw new Error(j.error); }
   if (j.ch && j.ch.manual) DATA = j.ch.manual;
   return j;
+}
+
+// ---------- sandi petugas (diperiksa di server) ----------
+function keluarMasuk() { SANDI = ""; try { sessionStorage.removeItem("chSandi"); } catch (e) {} }
+function pastikanMasuk() {
+  if (SANDI) return Promise.resolve(true);
+  if (!API) { siapkanApi(); return Promise.resolve(false); }
+  return new Promise(function (selesai) {
+    const m = $("mSandi"), f = $("fSandi"), inp = $("inSandi"), gl = $("glSandi"), ok = $("btSandiOk");
+    inp.value = ""; gl.textContent = ""; m.hidden = false; setTimeout(function () { inp.focus(); }, 50);
+    const tutup = function (hasil) { m.hidden = true; f.onsubmit = null; $("btSandiBatal").onclick = null; m.onclick = null; document.onkeydown = null; selesai(hasil); };
+    $("btSandiBatal").onclick = function () { tutup(false); };
+    m.onclick = function (e) { if (e.target === m) tutup(false); };
+    document.onkeydown = function (e) { if (e.key === "Escape") tutup(false); };
+    f.onsubmit = async function (e) {
+      e.preventDefault(); const v = inp.value; if (!v) return;
+      ok.disabled = true; ok.textContent = "Memeriksa…"; gl.textContent = "";
+      try {
+        const r = await fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ aksi: "ch_masuk", sandi: v }) });
+        const j = await r.json();
+        if (j.error) throw new Error(j.error);
+        SANDI = v; try { sessionStorage.setItem("chSandi", v); } catch (x) {}
+        tutup(true);
+      } catch (x) { gl.textContent = (x && x.message) || "Gagal memeriksa sandi"; inp.select(); }
+      finally { ok.disabled = false; ok.textContent = "Masuk"; }
+    };
+  });
 }
 
 // ---------- tab ----------
 function bukaTab(nama) {
   if (["dashboard", "input", "rekap"].indexOf(nama) < 0) nama = "dashboard";
+  if (nama === "input" && !SANDI) { pastikanMasuk().then(function (ok) { bukaTab(ok ? "input" : "dashboard"); }); return; }
   ["dashboard", "input", "rekap"].forEach(n => { $("v-" + n).hidden = n !== nama; });
   document.querySelectorAll("#tab button").forEach(b => b.classList.toggle("aktif", b.dataset.tab === nama));
   if (location.hash !== "#" + nama) history.replaceState(null, "", "#" + nama);
@@ -344,7 +455,8 @@ $("inSimpan").addEventListener("click", async () => {
   } catch (e) { pesan.textContent = "Gagal menyimpan: " + (e && e.message || "kesalahan tidak diketahui"); pesan.style.color = "#b3261e"; toast("Gagal menyimpan", "err"); }
   finally { bt.disabled = false; bt.textContent = teks; }
 });
-function keInput(tgl, kec) {
+async function keInput(tgl, kec) {
+  if (!(await pastikanMasuk())) return;
   $("inTgl").value = tgl; renderInput(); bukaTab("input");
   if (kec) { const tr = Array.prototype.find.call($("inBaris").children, x => x.dataset.kec === kec); if (tr) { tr.querySelector(".mm").focus(); tr.scrollIntoView({ block: "center" }); } }
 }
@@ -377,6 +489,7 @@ function renderRekap() {
       '</td><td class="rk-aksi" style="white-space:nowrap"><button type="button" class="btn kecil" data-ubah="' + x.t + '|' + esc(x.k) + '">Ubah</button> <button type="button" class="btn kecil bahaya" data-hapus="' + x.t + '|' + esc(x.k) + '">Hapus</button></td></tr>').join("") + "</tbody></table>";
 }
 async function hapus(t, k) {
+  if (!(await pastikanMasuk())) return;
   if (!confirm("Hapus data curah hujan " + k + " tanggal " + tglPendek(t) + " " + t.slice(0, 4) + "?\nTanggal itu akan memakai data Open-Meteo lagi.")) return;
   try { await kirim(t, [{ kec: k, mm: "" }], ""); toast("Data dihapus.", "ok"); renderSemua(); } catch (e) { toast("Gagal menghapus: " + (e && e.message || "kesalahan"), "err"); }
 }
