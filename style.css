@@ -437,8 +437,6 @@ body:not(.ekspor) button,body:not(.ekspor) .btn{font-family:var(--webfont)}
 .w-menu a{padding:10px 18px;border-radius:10px;font-size:15px;font-weight:500;color:#334155;text-decoration:none;transition:background .15s,color .15s}
 .w-menu a:hover{background:#f1f5f9;color:#0f172a}
 .w-menu a.aktif{background:#fde9d6;color:#c2410c;font-weight:700}
-.w-cta{padding:10px 18px;border:1px solid #dbe3ee;border-radius:10px;font-size:14px;font-weight:600;color:#0f172a;text-decoration:none;background:#fff;box-shadow:0 2px 8px rgba(15,23,42,.05)}
-.w-cta:hover{border-color:#c2410c;color:#c2410c}
 
 /* judul utama (hero) */
 body:not(.ekspor) .kop{padding:40px 20px 18px}
@@ -649,3 +647,11 @@ body.ekspor .lbl-cw{display:none}
 @keyframes an-kilat{0%,86%,100%{opacity:0}88%{opacity:1}91%{opacity:.15}94%{opacity:1}}
 @keyframes an-kedip{0%,100%{opacity:.25}50%{opacity:1}}
 @media (prefers-reduced-motion:reduce){.lbl-ik *{animation:none!important}}
+
+/* menu atas: rata kanan, sejajar & seimbang */
+.w-nav-in{align-items:center;justify-content:flex-start;gap:24px}
+.w-merek{flex:0 0 auto}
+.w-menu{display:flex;align-items:center;gap:4px;margin-left:auto;flex-wrap:nowrap}
+.w-menu a{display:inline-flex;align-items:center;justify-content:center;height:42px;padding:0 16px;box-sizing:border-box;white-space:nowrap;line-height:1}
+.w-menu a.aktif{background:#fde9d6;color:#c2410c;font-weight:700}
+@media(max-width:1100px){.w-nav-in{gap:14px}.w-menu a{padding:0 11px;font-size:14px}.w-merek{gap:16px}.w-merek img{height:44px}}
