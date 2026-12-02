@@ -471,8 +471,9 @@ function tabelHujanHariIni() {
     }).join("");
   }
   const sampai = ks.find(x => x.d);
+  const sumberH = (() => { const q = adaKec().find(z => C(z).hujan && C(z).hujan.sumberHujan); return q ? C(q).hujan.sumberHujan : "Open-Meteo"; })();
   return '<div class="hj-bungkus' + (kecAktif ? ' gulir' : '') + '"><table class="hj-tbl"><thead><tr><th>Kecamatan</th><th>' + (kecAktif ? "Jam" : "Status hujan") + '</th><th>Curah hujan</th></tr></thead><tbody>' + isi + '</tbody></table></div>' +
-    '<div class="hj-cat"><span class="sdg">●</span> = laporan lapangan (berlaku 2 jam) atau Open-Meteo dan BMKG sepakat hujan; <span class="sdg">○</span> = hanya satu sumber. Curah hujan adalah estimasi model Open-Meteo (bukan alat penakar hujan), nilai di bawah ' + fx(AMBANG_MODEL, 1) + ' mm/jam dianggap tidak hujan; kategori per jam mengacu BMKG. Total hari ini dihitung 00.00 s.d. ' + (sampai ? sampai.d.sampai : "jam ini") + ' WITA, pembaruan ' + esc(SNAP.diperbarui.slice(11, 16).replace(":", ".")) + '. Klik kecamatan untuk rincian per jam.</div>' +
+    '<div class="hj-cat"><span class="sdg">●</span> = laporan lapangan (berlaku 2 jam) atau Open-Meteo dan BMKG sepakat hujan; <span class="sdg">○</span> = hanya satu sumber. Curah hujan adalah estimasi (' + esc(sumberH) + '; bukan alat penakar hujan), nilai di bawah ' + fx(AMBANG_MODEL, 1) + ' mm/jam dianggap tidak hujan; kategori per jam mengacu BMKG. Total hari ini dihitung 00.00 s.d. ' + (sampai ? sampai.d.sampai : "jam ini") + ' WITA, pembaruan ' + esc(SNAP.diperbarui.slice(11, 16).replace(":", ".")) + '. Klik kecamatan untuk rincian per jam.</div>' +
     '<button type="button" class="btn utama hj-lapor" data-lapor>Lapor hujan di lokasi Anda</button>';
 }
 
@@ -599,7 +600,7 @@ function renderJam() {
   const xi = L + iIni * bw + bw / 2;
   s += '<line x1="' + xi + '" x2="' + xi + '" y1="' + T + '" y2="' + (T + tinggi) + '" stroke="#d97400" stroke-width="1.6" stroke-dasharray="4 3"/><text x="' + xi + '" y="' + (T - 6) + '" font-size="13" font-weight="800" fill="#d97400" text-anchor="middle">sekarang</text></svg>';
   const t24 = seri.slice(0, iIni + 1).reduce((a, b) => a + (b || 0), 0), d24 = seri.slice(iIni + 1).reduce((a, b) => a + (b || 0), 0);
-  el.innerHTML = judul + s + '<div class="jam-kaki"><span><i style="background:#9fb3bd"></i>24 jam terakhir: ' + fmtN(t24, 1) + ' mm</span><span><i style="background:#3b8fc4"></i>24 jam ke depan: ' + fmtN(d24, 1) + ' mm</span><span class="jam-cat">24 jam terakhir: Open-Meteo (bukan alat penakar hujan); 24 jam ke depan: prakiraan BMKG</span></div>';
+  el.innerHTML = judul + s + '<div class="jam-kaki"><span><i style="background:#9fb3bd"></i>24 jam terakhir: ' + fmtN(t24, 1) + ' mm</span><span><i style="background:#3b8fc4"></i>24 jam ke depan: ' + fmtN(d24, 1) + ' mm</span><span class="jam-cat">24 jam terakhir: ' + esc(C(ada[0]).hujan.sumberHujan || "Open-Meteo") + ' (bukan alat penakar hujan); 24 jam ke depan: prakiraan BMKG</span></div>';
 }
 
 function geserHari(tgl, n) { const t = new Date(tgl + "T00:00:00Z"); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); }
@@ -643,7 +644,7 @@ function renderDebit() {
 // ================= SUMBER & KAKI =================
 function renderSumber() {
   $("sumber").innerHTML =
-    '<p><b style="display:inline">Sumber:</b> cuaca saat ini, curah hujan terkini (1/24/72 jam), dan status hujan dari Open-Meteo (real time), diganti input manual petugas untuk tanggal yang sudah diinput; prakiraan cuaca dan prakiraan curah hujan dari BMKG; debit sungai GloFAS (model); tinggi muka air (opsional) diinput petugas. Semua data direkam tiap jam di Google Sheet DESTANA sebagai riwayat.</p>' +
+    '<p><b style="display:inline">Sumber:</b> cuaca saat ini, curah hujan terkini (1/24/72 jam), dan status hujan dari konsensus beberapa model Open-Meteo yang dikoreksi satelit Himawari (hujan dinolkan bila satelit menunjukkan langit cerah), diganti input manual petugas untuk tanggal yang sudah diinput; prakiraan cuaca dan prakiraan curah hujan dari BMKG; debit sungai GloFAS (model); tinggi muka air (opsional) diinput petugas. Semua data direkam tiap jam di Google Sheet DESTANA sebagai riwayat.</p>' +
     '<p>Aplikasi ini alat bantu pemantauan, bukan pengganti peringatan resmi BPBD, BMKG, dan BWS.</p>';
   $("dibuka").textContent = new Date().toLocaleString("id-ID", { timeZone: "Asia/Makassar" }).replace(",", "") + " · v44";
 }
