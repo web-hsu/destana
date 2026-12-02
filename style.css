@@ -626,3 +626,26 @@ body:not(.ekspor) .judul .waktu{display:none}
   body:not(.ekspor) .ov-jam{position:static;grid-column:2;grid-row:2;left:auto;right:auto;bottom:auto;min-width:0}
   body:not(.ekspor) .legenda{top:12px;right:12px}
 }
+
+
+/* ---- v7: animasi cuaca saat ini di atas nama tiap kecamatan pada peta (web saja; tidak ikut JPG/PDF) ---- */
+.lbl .lbl-cw{display:flex;align-items:flex-end;justify-content:center;gap:3px;height:36px;margin-bottom:1px}
+.lbl-ik svg{display:block;width:46px;height:38px;overflow:visible;filter:drop-shadow(0 1px 2px rgba(10,40,60,.35))}
+.lbl-cw small{font-size:12.5px;font-weight:800;color:#0a3550;line-height:1;padding-bottom:6px;text-shadow:-1px 0 #fff,1px 0 #fff,0 -1px #fff,0 1px #fff}
+body.ekspor .lbl-cw{display:none}
+.lbl-ik .an-ray{transform-box:fill-box;transform-origin:center;animation:an-putar 16s linear infinite}
+.lbl-ik .an-inti{transform-box:fill-box;transform-origin:center;animation:an-pulsa 3s ease-in-out infinite}
+.lbl-ik .an-awan{animation:an-geser 7s ease-in-out infinite}
+.lbl-ik .an-awan2{animation:an-geser 9s ease-in-out infinite reverse}
+.lbl-ik .an-kabut{animation:an-geser 5s ease-in-out infinite}
+.lbl-ik .an-drop{animation:an-jatuh 1.1s linear infinite}
+.lbl-ik .lebat .an-drop{animation-duration:.6s}
+.lbl-ik .an-kilat{animation:an-kilat 3.2s infinite}
+.lbl-ik .an-bintang{animation:an-kedip 2.4s ease-in-out infinite}
+@keyframes an-putar{to{transform:rotate(360deg)}}
+@keyframes an-pulsa{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+@keyframes an-geser{0%,100%{transform:translateX(-3px)}50%{transform:translateX(3px)}}
+@keyframes an-jatuh{0%{transform:translateY(-4px);opacity:0}20%{opacity:1}100%{transform:translateY(14px);opacity:0}}
+@keyframes an-kilat{0%,86%,100%{opacity:0}88%{opacity:1}91%{opacity:.15}94%{opacity:1}}
+@keyframes an-kedip{0%,100%{opacity:.25}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.lbl-ik *{animation:none!important}}

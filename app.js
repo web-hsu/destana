@@ -270,13 +270,14 @@ function aturLabel() {
     const p = map.latLngToContainerPoint([l.lat, l.lon]);
     const f = fitur("kecamatan").find(x => x.properties.name === l.name);
     const tepi = f ? cincin(f).map(t => map.latLngToContainerPoint(t)) : null;
-    return { x: p.x, y: p.y, w: ctx.measureText(l.name).width + 18, h: 22, di: tepi ? (x, y) => dalamWilayah(tepi, x, y) : null };
+    const naik = l.ik ? 17 : 0;   // label beranimasi: ikon cuaca di atas nama, nama tetap tepat di titik kecamatan
+    return { x: p.x, y: p.y - naik, w: ctx.measureText(l.name).width + 18, h: l.ik ? 56 : 22, naik: naik, di: tepi ? (x, y) => dalamWilayah(tepi, x, y) : null };
   });
   const urut = items.map((_, i) => i).sort((i, j) => items[i].y - items[j].y || items[i].x - items[j].x);
   const off = susunLabel(urut.map(i => items[i]));
   urut.forEach((i, k) => {
     const el = labelKec[i].marker.getElement();
-    if (el && el.firstChild) el.firstChild.style.transform = "translate(-50%,-50%) translate(" + off[k].dx + "px," + off[k].dy + "px)";
+    if (el && el.firstChild) el.firstChild.style.transform = "translate(-50%,-50%) translate(" + off[k].dx + "px," + (off[k].dy - items[i].naik) + "px)";
   });
 }
 function bangunLabel() {
@@ -289,11 +290,44 @@ function bangunLabel() {
   });
   map.on("zoomend moveend", aturLabel);
 }
+// ikon cuaca beranimasi untuk label kecamatan di peta (web saja; tidak dipakai saat ekspor JPG/PDF)
+const malamWITA = w => { const j = +String(w || "").slice(11, 13); return j >= 18 || j < 6; };
+function ikonAnim(c, malam) {
+  const s = String(c || "").toLowerCase(), aw = "#5f8299";
+  const awan = (x, y, sc, isi, kls) => '<g class="' + kls + '"><path transform="translate(' + x + " " + y + ") scale(" + sc + ')" d="M10 38h36a11.5 11.5 0 0 0 1.5-22.9A16 16 0 0 0 17 19.5 9.5 9.5 0 0 0 10 38z" fill="' + isi + '" stroke="' + aw + '" stroke-width="' + (2 / sc).toFixed(2) + '" stroke-linejoin="round"/></g>';
+  const matahari = (cx, cy, r) => {
+    let g = "";
+    for (let i = 0; i < 8; i++) { const t = i * Math.PI / 4, co = Math.cos(t), si = Math.sin(t);
+      g += '<line x1="' + (cx + (r + 5) * co).toFixed(1) + '" y1="' + (cy + (r + 5) * si).toFixed(1) + '" x2="' + (cx + (r + 11) * co).toFixed(1) + '" y2="' + (cy + (r + 11) * si).toFixed(1) + '" stroke="#e29a00" stroke-width="2.2" stroke-linecap="round"/>'; }
+    return '<g class="an-ray">' + g + '</g><circle class="an-inti" cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="#ffc61a" stroke="#e29a00" stroke-width="2"/>';
+  };
+  const bintang = '<circle class="an-bintang" cx="84" cy="14" r="1.8" fill="#fff6c8"/><circle class="an-bintang" style="animation-delay:.8s" cx="89" cy="38" r="1.5" fill="#fff6c8"/><circle class="an-bintang" style="animation-delay:1.5s" cx="8" cy="30" r="1.6" fill="#fff6c8"/>';
+  const bulan = (tx, ty, sc) => '<g transform="translate(' + tx + " " + ty + ") scale(" + sc + ')"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" fill="#dfe3f6" stroke="#5f6f9c" stroke-width="' + (2 / sc).toFixed(2) + '" stroke-linejoin="round"/></g>';
+  const hujan = (n, kls) => {
+    const xs = n === 3 ? [38, 52, 66] : n === 5 ? [32, 42, 52, 62, 72] : [30, 38, 46, 54, 62, 70, 78];
+    return '<g class="' + kls + '">' + xs.map((x, i) => '<line class="an-drop" style="animation-delay:' + ((i * 0.23) % 1.1).toFixed(2) + 's" x1="' + x + '" y1="50" x2="' + (x - 2) + '" y2="57" stroke="#2e86c1" stroke-width="2.4" stroke-linecap="round"/>').join("") + "</g>";
+  };
+  let g;
+  if (/petir/.test(s)) g = awan(18, 6, 1, "#8fa3bf", "an-awan") + hujan(5, "lebat") + '<path class="an-kilat" d="M50 40l-9 13h6l-3 10 11-14h-6z" fill="#ffc61a" stroke="#d98f00" stroke-width="1.6" stroke-linejoin="round"/>';
+  else if (/hujan/.test(s)) { const n = /lebat/.test(s) ? 7 : /sedang/.test(s) ? 5 : 3; g = awan(18, 6, 1, n === 7 ? "#9db4cb" : n === 5 ? "#b7cde0" : "#cfe6f2", "an-awan") + hujan(n, n === 7 ? "lebat" : ""); }
+  else if (/kabut|asap|kabur/.test(s)) g = awan(18, 6, 1, "#d3f0ee", "an-awan") + '<g class="an-kabut"><path d="M24 56h48M32 63h40M26 70h38" stroke="' + aw + '" stroke-width="2.4" stroke-linecap="round"/></g>';
+  else if (/tebal/.test(s)) g = awan(32, 4, .85, "#c9d6ec", "an-awan2") + awan(8, 18, 1, "#d3f0ee", "an-awan");
+  else if (/cerah berawan/.test(s)) g = (malam ? bulan(12, 2, 1.9) + bintang : matahari(36, 30, 11)) + awan(20, 22, .95, "#d3f0ee", "an-awan");
+  else if (/berawan/.test(s)) g = (malam ? bintang : "") + awan(18, 16, 1, "#d3f0ee", "an-awan");
+  else if (/cerah/.test(s)) g = malam ? bulan(18, 6, 2.5) + bintang : matahari(48, 39, 14);
+  else g = awan(18, 16, 1, "#d3f0ee", "an-awan");
+  return '<svg viewBox="0 0 96 78" aria-hidden="true">' + g + "</svg>";
+}
 function isiLabel() {
   labelKec.forEach(l => {
     const el = l.marker.getElement(); if (!el || !el.firstChild) return;
-    const c = C(l.name);
-    el.firstChild.innerHTML = '<b class="' + (c ? "lv" + LV[c.skor.status] : "") + '">' + esc(l.name) + '</b>';
+    const c = C(l.name), cu = c && c.cuaca, anim = !EKSPOR && !!(cu && cu.c);
+    const sig = (c ? c.skor.status : "") + "|" + (anim ? cu.c + "|" + malamWITA(cu.w) + "|" + Math.round(cu.t) : "x");
+    l.ik = anim;
+    if (l.sig === sig) return;                  // tidak ada perubahan: biarkan animasi berjalan tanpa terulang dari awal
+    l.sig = sig;
+    el.firstChild.innerHTML = (anim ? '<span class="lbl-cw"><span class="lbl-ik">' + ikonAnim(cu.c, malamWITA(cu.w)) + '</span><small>' + Math.round(cu.t) + '°</small></span>' : "") +
+      '<b class="' + (c ? "lv" + LV[c.skor.status] : "") + '">' + esc(l.name) + '</b>';
   });
   aturLabel();
 }
