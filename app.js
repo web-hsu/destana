@@ -48,7 +48,7 @@ function buktiHujan(c) {
   // Bukti hujan saat ini hanya dari data teramati: jam terakhir yang selesai dan curah hujan "kini" Open-Meteo.
   const mm = Math.max(prev, cu && cu.mm != null && !isNaN(cu.mm) ? +cu.mm : 0);
   const bc = cu ? (cu.bmkg ? cu.bmkg.c : (cu.sumber ? null : cu.c)) : null;
-  const om = mm >= AMBANG_MODEL, bm = !!bc && ADA_HUJAN.test(bc), n = (om ? 1 : 0) + (bm ? 1 : 0);
+  const om = mm >= AMBANG_MODEL, bm = !!bc && ADA_HUJAN.test(bc), n = om ? (bm ? 2 : 1) : 0;   // BMKG adalah PRAKIRAAN: tanpa curah hujan teramati ia tidak dihitung sebagai bukti hujan
   return { mm: mm, om: om, bm: bm, n: n, bmkg: bm ? bc : null, status: n >= 2 ? "Hujan" : n === 1 ? "Kemungkinan hujan" : "Tidak hujan" };
 }
 // Kondisi cuaca tidak boleh bertentangan dengan bukti hujan (kode cuaca model sering "cerah/berawan" padahal hujan).
@@ -57,19 +57,21 @@ function selaraskanCuaca(c) {
   const cu = c.cuaca;
   if (cu && cu.model) { cu.c = cu.model; delete cu.model; }                    // batalkan koreksi lama dari backend versi sebelumnya
   c.bukti = buktiHujan(c);
-  const b = c.bukti; if (!cu || !b || !b.n) return;
-  if (!b.lapor && b.n < 2) {                                                   // satu sumber saja tidak cukup untuk menyatakan hujan
-    if (ADA_HUJAN.test(cu.c || "") && !b.om) {                                 // kode cuaca model bilang hujan, tetapi curah hujan teramati ~0: turunkan
-      const bk = cu.bmkg && cu.bmkg.c;
-      cu.model = cu.model || cu.c;
-      cu.c = cu.aw != null ? (cu.aw < 20 ? "Cerah" : cu.aw < 50 ? "Cerah Berawan" : cu.aw < 85 ? "Berawan" : "Berawan Tebal") : (bk && !ADA_HUJAN.test(bk) ? bk : "Berawan");
-    }
+  const b = c.bukti; if (!cu || !b) return;
+  if (b.lapor && b.lv) { cu.model = cu.model || cu.c; cu.c = CUACA_LAPOR[b.lv]; return; }   // laporan lapangan menang atas model
+  if (b.n >= 2) {                                                              // curah hujan teramati dan BMKG sepakat hujan
+    if (ADA_HUJAN.test(cu.c || "")) return;
+    cu.model = cu.model || cu.c;
+    cu.c = b.mm >= 10 ? "Hujan Lebat" : b.mm >= 5 ? "Hujan Sedang" : "Hujan Ringan";
     return;
   }
-  if (b.lapor) { cu.model = cu.model || cu.c; cu.c = CUACA_LAPOR[b.lv]; return; }   // laporan lapangan menang atas model
-  if (ADA_HUJAN.test(cu.c || "")) return;
-  cu.model = cu.c;
-  cu.c = b.om ? (b.mm >= 10 ? "Hujan Lebat" : b.mm >= 5 ? "Hujan Sedang" : "Hujan Ringan") : b.bmkg;
+  if (b.n === 1) return;                                                       // hanya curah hujan teramati: biarkan kondisi dari model
+  // tidak ada bukti hujan (teramati di bawah ambang, atau laporan lapangan "tidak hujan"), tetapi kode cuaca model bilang hujan: turunkan
+  if (ADA_HUJAN.test(cu.c || "")) {
+    const bk = cu.bmkg && cu.bmkg.c;
+    cu.model = cu.model || cu.c;
+    cu.c = cu.aw != null ? (cu.aw < 20 ? "Cerah" : cu.aw < 50 ? "Cerah Berawan" : cu.aw < 85 ? "Berawan" : "Berawan Tebal") : (bk && !ADA_HUJAN.test(bk) ? bk : "Berawan");
+  }
 }
 const C = k => { const c = (SNAP && SNAP.kec) ? SNAP.kec[k] || null : null; if (c && !c._sel) selaraskanCuaca(c); return c; };
 const adaKec = () => KEC.filter(k => C(k));
