@@ -678,8 +678,8 @@ function renderDebit() {
 // ================= SUMBER & KAKI =================
 function renderSumber() {
   $("sumber").innerHTML =
-    '<p><b style="display:inline">Sumber:</b> cuaca saat ini, curah hujan terkini (1/24/72 jam), dan status hujan dari konsensus beberapa model Open-Meteo yang dikoreksi satelit Himawari (hujan dinolkan bila satelit menunjukkan langit cerah), diganti input manual petugas untuk tanggal yang sudah diinput; prakiraan cuaca dan prakiraan curah hujan dari BMKG; debit sungai GloFAS (model); tinggi muka air (opsional) diinput petugas. Semua data direkam tiap jam di Google Sheet DESTANA sebagai riwayat.</p>' +
-    '<p>Aplikasi ini alat bantu pemantauan, bukan pengganti peringatan resmi BPBD, BMKG, dan BWS.</p>';
+    '<p><b style="display:inline">Sumber:</b> BMKG (prakiraan), Open-Meteo dan satelit Himawari (cuaca terkini), GloFAS (debit sungai), serta petugas lapangan (input manual dan TMA). Data direkam tiap jam.</p>' +
+    '<p>Alat bantu pemantauan, bukan pengganti peringatan resmi BPBD, BMKG, dan BWS.</p>';
   $("dibuka").textContent = new Date().toLocaleString("id-ID", { timeZone: "Asia/Makassar" }).replace(",", "") + " · v44";
 }
 

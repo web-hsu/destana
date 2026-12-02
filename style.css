@@ -783,3 +783,15 @@ body.ekspor .lbl-cw{display:none}
   .w-pb-logo{display:none!important}
 }
 @media(max-width:900px){body:not(.ekspor) #logoKanan{display:none}}
+
+/* ===== HP/tablet: grafik Data satu kolom, legenda peta tepat di bawah peta ===== */
+@media(max-width:900px){
+  body:not(.ekspor) .dua-kolom,body:not(.ekspor) .dua-kolom.sama{grid-template-columns:minmax(0,1fr)}
+  body:not(.ekspor) .gf-legenda{gap:4px 12px;font-size:11.5px;margin-top:8px}
+  body:not(.ekspor) .peta-badan{display:flex;flex-direction:column}
+  body:not(.ekspor) .peta-badan #map{order:1}
+  body:not(.ekspor) .peta-badan .legenda{order:2;display:grid;grid-template-columns:1fr 1fr;gap:1px 10px;margin-top:10px;padding:10px 12px;font-size:12px;border:1px solid var(--garis);box-shadow:none}
+  body:not(.ekspor) .peta-badan .ov-kiri{order:3}
+  body:not(.ekspor) .peta-badan .ov-jam{order:4}
+}
+
