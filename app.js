@@ -58,7 +58,14 @@ function selaraskanCuaca(c) {
   if (cu && cu.model) { cu.c = cu.model; delete cu.model; }                    // batalkan koreksi lama dari backend versi sebelumnya
   c.bukti = buktiHujan(c);
   const b = c.bukti; if (!cu || !b || !b.n) return;
-  if (!b.lapor && b.n < 2) return;                                             // satu sumber saja (apalagi prakiraan BMKG) tidak cukup untuk mengubah kondisi cuaca menjadi hujan
+  if (!b.lapor && b.n < 2) {                                                   // satu sumber saja tidak cukup untuk menyatakan hujan
+    if (ADA_HUJAN.test(cu.c || "") && !b.om) {                                 // kode cuaca model bilang hujan, tetapi curah hujan teramati ~0: turunkan
+      const bk = cu.bmkg && cu.bmkg.c;
+      cu.model = cu.model || cu.c;
+      cu.c = cu.aw != null ? (cu.aw < 20 ? "Cerah" : cu.aw < 50 ? "Cerah Berawan" : cu.aw < 85 ? "Berawan" : "Berawan Tebal") : (bk && !ADA_HUJAN.test(bk) ? bk : "Berawan");
+    }
+    return;
+  }
   if (b.lapor) { cu.model = cu.model || cu.c; cu.c = CUACA_LAPOR[b.lv]; return; }   // laporan lapangan menang atas model
   if (ADA_HUJAN.test(cu.c || "")) return;
   cu.model = cu.c;
@@ -409,6 +416,8 @@ function hujanHariIni(c) {
   }
   return { tot: tot, n: list.length, awal: list.length ? list[0].j : null, kini: h.jam[iIni] || 0, list: list, sampai: HH(t0 + iIni * 36e5) + ".00" };
 }
+// hujan hari ini yang sudah turun sampai jam ini (bukan total prakiraan sehari penuh)
+const iniTerukur = c => { const d = hujanHariIni(c); return d ? d.tot : (c && c.hujan ? c.hujan.ini : null); };
 const KAT_KELAS = mm => mm < 0.1 ? 0 : mm < 5 ? 1 : mm < 20 ? 2 : mm < 50 ? 3 : 4;
 const KATEGORI_HARIAN = mm => mm < 0.1 ? "Tidak hujan" : mm < 5 ? "Sangat ringan" : mm < 20 ? "Ringan" : mm < 50 ? "Sedang" : mm < 100 ? "Lebat" : mm < 150 ? "Sangat lebat" : "Ekstrem";
 // intensitas per jam (mm/jam), mengacu pada kategori BMKG per jam
@@ -464,7 +473,7 @@ function renderOverlay() {
     cuaca = '<div class="ov-isi"><div class="cuaca-atas"><span class="suhu">' + fx(t, 1) + '°C</span><span class="kond">' + esc(kond || "—") +
       '<small>' + (sel ? "desa wakil: " + esc(sel.cuaca.desa || "-") : (hujan ? "hujan di " + hujan + " dari " + dari.length + " kecamatan" : "tidak ada hujan diprakirakan")) + '</small></span></div>' +
       '<div class="cuaca-baris"><span><b>' + fx(hu, 0) + '%</b>kelembapan</span><span><b>' + fx(ws, 1) + '</b>km/jam angin</span><span><b>' +
-      (sel ? fx(sel.hujan && sel.hujan.ini, 1) : fx(rataA(ks.map(k => C(k).hujan && C(k).hujan.ini)), 1)) + '</b>mm hujan hari ini</span></div></div>';
+      (sel ? fx(iniTerukur(sel), 1) : fx(rataA(ks.map(k => iniTerukur(C(k)))), 1)) + '</b>mm hujan hari ini</span></div></div>';
   }
   $("ovCuaca").innerHTML = '<div class="ov-judul">Cuaca · ' + (kecAktif ? esc(kecAktif) : "Kabupaten HSU") + '<small>Open-Meteo · real time</small></div>' + cuaca;
 
@@ -534,14 +543,18 @@ function renderHujan() {
   // hari setelah hari ini: prakiraan BMKG (jangkauan sekitar 3 hari); di luar jangkauan BMKG tetap memakai model Open-Meteo
   const prak = {}; (sel ? [sel] : adaKec().map(k => C(k))).forEach(c => ((c.hujan && c.hujan.prak) || []).forEach(x => (prak[x.d] = prak[x.d] || []).push(x.mm)));
   let adaModel = false, adaBmkg = false;
+  // batang "hari ini" = hujan yang SUDAH turun sampai jam ini (terukur); total prakiraan sehari penuh hanya disebut di catatan
+  const tIni = (sel ? [sel] : adaKec().map(k => C(k))).map(c => { const d = hujanHariIni(c); return d ? d.tot : null; }).filter(v => v != null);
   seri.forEach(x => {
     x.k = x.d < hariIni ? (x.manual ? "manual" : "lalu") : x.d === hariIni ? "ini" : "depan";
+    if (x.d === hariIni && tIni.length) { x.total = x.v; x.v = rataA(tIni); }
     if (x.d > hariIni) { if (prak[x.d]) { x.v = rataA(prak[x.d]); adaBmkg = true; } else { x.k = "model"; adaModel = true; } }
   });
   const mx = seri.reduce((m, x) => x.v > m.v ? x : m, seri[0]);
   el.innerHTML = judul + svgBatang(seri, { label: "Curah hujan harian", dec: 1, min: 20, garis: 50, garisLabel: "lebat 50 mm/hari" }) +
     '<div class="gf-legenda"><span><i style="background:#12877f"></i>Beberapa hari lalu</span>' + (seri.some(x => x.k === "manual") ? '<span><i style="background:#7b4bb5"></i>' + (kecAktif ? "Input manual" : "Ada input manual") + '</span>' : "") + '<span><i style="background:#0b4a6f"></i>Hari ini</span><span><i style="background:#3b8fc4"></i>Prakiraan BMKG</span>' + (adaModel ? '<span><i style="background:#a9cbe3"></i>Model Open-Meteo</span>' : "") + '</div>' +
-    '<p class="catatan-kecil">Tertinggi: ' + esc(hariSingkat(mx.d)) + " " + tglPendek(mx.d) + " (" + fmtN(mx.v, 1) + " mm). Sumber: " + (seri.some(x => x.k === "manual") ? "input manual, " : "") + "Open-Meteo &amp; BMKG.</p>";
+    '<p class="catatan-kecil">Tertinggi: ' + esc(hariSingkat(mx.d)) + " " + tglPendek(mx.d) + " (" + fmtN(mx.v, 1) + " mm). Sumber: " + (seri.some(x => x.k === "manual") ? "input manual, " : "") + "Open-Meteo &amp; BMKG." +
+    (() => { const q = seri.find(x => x.d === hariIni && x.total != null); return q ? " Batang hari ini = hujan yang sudah turun sampai jam ini (" + fmtN(q.v, 1) + " mm, estimasi Open-Meteo); prakiraan total sehari penuh " + fmtN(q.total, 1) + " mm." : ""; })() + "</p>";
 }
 
 function renderJam() {
