@@ -613,3 +613,16 @@ body:not(.ekspor) .judul .waktu{display:none}
 .w-kiri{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .w-top .w-dot{opacity:.5}
 #wUpd.galat{color:#ffb4ae;font-weight:600}
+
+
+/* ---- v6: tampilan web halaman Peta — "Hujan Hari Ini per Kecamatan" dan "Hujan Per Jam" dipindah ke bawah peta (peta lebih besar).
+ * Hanya layar lebar & bukan ekspor, sehingga JPG/PDF dan tampilan HP tidak berubah. ---- */
+@media (min-width:901px){
+  body:not(.ekspor) .peta-badan{display:grid;grid-template-columns:400px minmax(0,1fr);gap:16px;align-items:start;padding:0;min-height:0;border:0;border-radius:0;overflow:visible;background:transparent}
+  body:not(.ekspor) #map{position:relative;grid-column:1/-1;grid-row:1;height:clamp(560px,82vh,820px);border:1px solid var(--garis);border-radius:12px}
+  body:not(.ekspor) .ov-kiri{display:contents}
+  body:not(.ekspor) #ovCuaca{position:absolute;top:12px;left:12px;width:340px;z-index:500}
+  body:not(.ekspor) #ovRekom{grid-column:1;grid-row:2;min-width:0}
+  body:not(.ekspor) .ov-jam{position:static;grid-column:2;grid-row:2;left:auto;right:auto;bottom:auto;min-width:0}
+  body:not(.ekspor) .legenda{top:12px;right:12px}
+}
