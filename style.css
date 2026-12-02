@@ -594,3 +594,16 @@ body:not(.ekspor) .banner{order:1} body:not(.ekspor) .indikator{order:2} body:no
 .cw-pnl{position:absolute;top:50%;transform:translateY(-50%);width:42px;height:42px;border-radius:50%;border:1px solid #d6dfec;background:#fff;color:#0f172a;font-size:26px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 14px rgba(15,42,74,.12);z-index:3;padding:0 0 3px}
 .cw-pnl:hover{border-color:#5b8def;color:#1d4ed8}
 .cw-pnl.kiri{left:-21px}.cw-pnl.kanan{right:-21px}
+
+
+/* ---- v4: bilah biru judul halaman seragam (Home / Peta / Data / Download) + logo Bangkit di setiap halaman ---- */
+body:not(.ekspor) .w-herobg,body:not(.ekspor) .w-pagebar{min-height:230px;display:flex;align-items:center;box-sizing:border-box}
+body:not(.ekspor) .w-herobg .kop{width:100%;padding:28px 20px}
+body:not(.ekspor) .w-pagebar-in{width:100%;display:flex;align-items:center;justify-content:space-between;gap:28px;padding:28px 20px}
+.w-pb-teks{min-width:0}
+.w-pb-logo{flex:none;width:auto;height:auto;max-height:72px;max-width:230px;object-fit:contain;filter:drop-shadow(0 4px 10px rgba(0,0,0,.25))}
+@media(max-width:760px){
+  body:not(.ekspor) .w-herobg,body:not(.ekspor) .w-pagebar{min-height:190px}
+  .w-pb-logo{max-height:48px;max-width:150px}
+  .w-pagebar h1{font-size:28px}
+}
