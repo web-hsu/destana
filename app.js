@@ -310,7 +310,9 @@ function opsiPandang() {
   // ruang bawah mengikuti tinggi nyata panel "Hujan Per Jam" (bila menumpang di atas peta) agar wilayah tidak tertutup
   const j = $("kJam");
   const bawah = j && getComputedStyle(j).position === "absolute" ? Math.max(14, Math.ceil(map.getContainer().getBoundingClientRect().bottom - j.getBoundingClientRect().top) + 10) : 14;
-  return { paddingTopLeft: [w > 1000 ? 395 : 12, 10], paddingBottomRight: [w > 1000 ? 175 : 12, bawah], maxZoom: 14, animate: false };
+  // tampilan web (bukan ekspor, layar lebar): kartu cuaca dan legenda kecil di sudut, jadi wilayah dipusatkan penuh di tengah peta
+  const web = !EKSPOR && w > 900;
+  return { paddingTopLeft: [web ? 12 : (w > 1000 ? 395 : 12), 10], paddingBottomRight: [web ? 12 : (w > 1000 ? 175 : 12), bawah], maxZoom: 14, animate: false };
 }
 function paskanPeta(animasi) {
   if (!map.getContainer().offsetWidth) return;   // peta sedang disembunyikan
