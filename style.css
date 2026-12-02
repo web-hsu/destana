@@ -597,13 +597,19 @@ body:not(.ekspor) .banner{order:1} body:not(.ekspor) .indikator{order:2} body:no
 
 
 /* ---- v4: bilah biru judul halaman seragam (Home / Peta / Data / Download) + logo Bangkit di setiap halaman ---- */
-body:not(.ekspor) .w-herobg,body:not(.ekspor) .w-pagebar{min-height:230px;display:flex;align-items:center;box-sizing:border-box}
-body:not(.ekspor) .w-herobg .kop{width:100%;padding:28px 20px}
-body:not(.ekspor) .w-pagebar-in{width:100%;display:flex;align-items:center;justify-content:space-between;gap:28px;padding:28px 20px}
+body:not(.ekspor) .w-herobg,body:not(.ekspor) .w-pagebar{min-height:180px;display:flex;align-items:center;box-sizing:border-box}
+body:not(.ekspor) .w-herobg .kop{width:100%;padding:24px 20px}
+body:not(.ekspor) .w-pagebar-in{width:100%;display:flex;align-items:center;justify-content:space-between;gap:28px;padding:24px 20px}
 .w-pb-teks{min-width:0}
 .w-pb-logo{flex:none;width:auto;height:auto;max-height:72px;max-width:230px;object-fit:contain;filter:drop-shadow(0 4px 10px rgba(0,0,0,.25))}
 @media(max-width:760px){
-  body:not(.ekspor) .w-herobg,body:not(.ekspor) .w-pagebar{min-height:190px}
+  body:not(.ekspor) .w-herobg,body:not(.ekspor) .w-pagebar{min-height:160px}
   .w-pb-logo{max-height:48px;max-width:150px}
   .w-pagebar h1{font-size:28px}
 }
+
+/* ---- v5: tanggal di bawah judul dihilangkan di tampilan web (sudah ada di bilah atas); keterangan update dipindah ke bilah atas ---- */
+body:not(.ekspor) .judul .waktu{display:none}
+.w-kiri{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.w-top .w-dot{opacity:.5}
+#wUpd.galat{color:#ffb4ae;font-weight:600}

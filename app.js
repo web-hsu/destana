@@ -355,6 +355,11 @@ function pesanData() {
 }
 
 function renderKop() {
+  renderKopInti();
+  const u = $("upd"), w = $("wUpd");   // salin keterangan update ke bilah atas tampilan web
+  if (u && w) { w.textContent = u.textContent; w.className = u.className; w.title = u.title; }
+}
+function renderKopInti() {
   const d = new Date();
   $("tgl").textContent = d.toLocaleDateString("id-ID", { timeZone: "Asia/Makassar", weekday: "long", day: "numeric", month: "long", year: "numeric" });
   const u = $("upd");
