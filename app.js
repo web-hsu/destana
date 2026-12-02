@@ -30,7 +30,7 @@ function toast(teks, jenis) {
 
 // ----- bukti hujan "saat ini" per kecamatan: dua sumber independen harus sepakat -----
 // Open-Meteo = model (bukan alat penakar). Untuk peringatan banjir lebih aman peka: 0,1 mm/jam sudah dianggap ada hujan. BMKG = prakiraan resmi, slot 3 jam terdekat.
-const AMBANG_MODEL = 0.1;          // mm/jam
+const AMBANG_MODEL = 0.3;          // mm/jam (0,1 mm/jam di model Open-Meteo sering hanya derau, bukan hujan nyata)
 const ADA_HUJAN = /hujan|petir/i;
 const NAMA_LAPOR = ["Tidak hujan", "Ringan", "Sedang", "Lebat", "Sangat lebat"], CUACA_LAPOR = ["", "Hujan Ringan", "Hujan Sedang", "Hujan Lebat", "Hujan Lebat"];
 // laporan hujan lapangan (petugas/warga) berlaku 2 jam; menimpa estimasi model
@@ -44,8 +44,9 @@ function buktiHujan(c) {
   if (lp) return { lapor: lp, lv: lp.lv, mm: null, om: false, bm: false, n: lp.lv ? 2 : 0, status: lp.lv ? "Hujan" : "Tidak hujan" };
   if (!h || !h.jam || !h.jam.length) return null;
   const prev = h.jam[Math.min(23, h.jam.length - 1)] || 0;                     // jam terakhir yang sudah selesai
-  const ber = h.jam.length > 24 ? (h.jam[24] || 0) : 0;                         // jam yang sedang berjalan (data jam terakhir yang selesai bisa tertinggal hingga 1 jam)
-  const mm = Math.max(prev, ber, cu && cu.mm != null && !isNaN(cu.mm) ? +cu.mm : 0);   // nilai terbesar dari: jam selesai, jam berjalan, curah hujan "kini" Open-Meteo
+  // PENTING: h.jam[24] dst. adalah PRAKIRAAN (di backend ditimpa nilai BMKG per 3 jam), jadi tidak boleh dianggap hujan "saat ini".
+  // Bukti hujan saat ini hanya dari data teramati: jam terakhir yang selesai dan curah hujan "kini" Open-Meteo.
+  const mm = Math.max(prev, cu && cu.mm != null && !isNaN(cu.mm) ? +cu.mm : 0);
   const bc = cu ? (cu.bmkg ? cu.bmkg.c : (cu.sumber ? null : cu.c)) : null;
   const om = mm >= AMBANG_MODEL, bm = !!bc && ADA_HUJAN.test(bc), n = (om ? 1 : 0) + (bm ? 1 : 0);
   return { mm: mm, om: om, bm: bm, n: n, bmkg: bm ? bc : null, status: n >= 2 ? "Hujan" : n === 1 ? "Kemungkinan hujan" : "Tidak hujan" };
@@ -57,6 +58,7 @@ function selaraskanCuaca(c) {
   if (cu && cu.model) { cu.c = cu.model; delete cu.model; }                    // batalkan koreksi lama dari backend versi sebelumnya
   c.bukti = buktiHujan(c);
   const b = c.bukti; if (!cu || !b || !b.n) return;
+  if (!b.lapor && b.n < 2) return;                                             // satu sumber saja (apalagi prakiraan BMKG) tidak cukup untuk mengubah kondisi cuaca menjadi hujan
   if (b.lapor) { cu.model = cu.model || cu.c; cu.c = CUACA_LAPOR[b.lv]; return; }   // laporan lapangan menang atas model
   if (ADA_HUJAN.test(cu.c || "")) return;
   cu.model = cu.c;
