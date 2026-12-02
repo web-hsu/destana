@@ -164,7 +164,6 @@ nav.tab button.aktif{background:#fde9d6;color:#c2410c;font-weight:700;box-shadow
 .kartu{border-radius:12px;box-shadow:0 1px 3px rgba(16,32,31,.06)}
 .kpi{grid-template-columns:repeat(4,1fr)}
 }
-@media(max-width:720px){.w-top,.w-nav,.w-pagebar,.kaki-web{display:none!important}}
 @media(max-width:1000px) and (min-width:721px){.kaki-isi{grid-template-columns:1fr 1fr}}
 /* menu atas: rata kanan, sejajar & seimbang */
 .w-nav-in{align-items:center;justify-content:flex-start;gap:24px}
@@ -173,6 +172,50 @@ nav.tab button.aktif{background:#fde9d6;color:#c2410c;font-weight:700;box-shadow
 .w-menu a{display:inline-flex;align-items:center;justify-content:center;height:42px;padding:0 16px;box-sizing:border-box;white-space:nowrap;line-height:1}
 .w-menu a.aktif{background:#fde9d6;color:#c2410c;font-weight:700}
 @media(max-width:1100px){.w-nav-in{gap:14px}.w-menu a{padding:0 11px;font-size:14px}.w-merek{gap:16px}.w-merek img{height:44px}}
+
+/* ===== HP/tablet: tampilan sama dengan halaman depan (bilah atas, laci menu geser dari kiri, judul biru, footer) ===== */
+.w-burger,.w-scrim,.w-draw-kop{display:none}
+@media(max-width:720px){
+  .web-only{display:block}
+  body{background:#eef2f8}
+  header.kop,.kaki{display:none}
+  .wrap{max-width:none;padding:18px 14px 28px;background:transparent}
+  .kaki-isi{grid-template-columns:1fr;padding:18px 16px;gap:12px;text-align:center}
+  .kaki-isi>div:last-child{text-align:center!important}
+}
+@media(max-width:900px){
+  html{scroll-padding-top:64px}
+  body.menu-buka{overflow:hidden}
+  .w-top-in{padding:7px 14px;gap:2px 12px;font-size:11px;letter-spacing:.3px}
+  .w-top .w-wkt>span:first-child,.w-top .w-sp,#wUtc{display:none}
+  .w-nav{backdrop-filter:none;-webkit-backdrop-filter:none;background:#fff}
+  .w-nav-in{padding:8px 14px;gap:12px;justify-content:flex-start}
+  .w-burger{display:inline-flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;flex:none;width:44px;height:44px;padding:0;border:1px solid #dbe3ee;border-radius:12px;background:#fff;cursor:pointer;box-shadow:0 2px 8px rgba(15,23,42,.06)}
+  .w-burger span{display:block;width:20px;height:2px;border-radius:2px;background:#0f2a4a;transition:transform .25s,opacity .2s}
+  body.menu-buka .w-burger span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+  body.menu-buka .w-burger span:nth-child(2){opacity:0}
+  body.menu-buka .w-burger span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+  .w-merek{gap:12px;min-width:0}
+  .w-merek img{height:38px}
+  .w-menu{position:fixed;top:0;left:0;bottom:0;z-index:3;width:min(84vw,320px);margin:0;padding:0 14px 24px;
+    flex-direction:column;align-items:stretch;justify-content:flex-start;gap:6px;overflow-y:auto;background:#fff;
+    box-shadow:6px 0 30px rgba(15,42,74,.25);transform:translateX(-105%);visibility:hidden;transition:transform .28s ease,visibility 0s .28s}
+  body.menu-buka .w-menu{transform:none;visibility:visible;transition:transform .28s ease,visibility 0s}
+  .w-draw-kop{display:flex;align-items:center;justify-content:space-between;margin:0 -14px 8px;padding:0 14px;height:64px;flex:none;
+    background:linear-gradient(135deg,#0b3a6b 0%,#1246a8 100%);color:#fff;font-size:17px;letter-spacing:.3px}
+  .w-tutup{width:40px;height:40px;border:0;border-radius:10px;background:rgba(255,255,255,.14);color:#fff;font-size:28px;line-height:1;cursor:pointer;padding:0 0 3px}
+  .w-menu a{justify-content:flex-start;height:50px;padding:0 16px;font-size:16px;font-weight:600;border-radius:12px;color:#1e293b}
+  .w-menu a.aktif{background:#fde9d6;color:#c2410c}
+  .w-scrim{display:block;position:fixed;inset:0;z-index:2;background:rgba(15,23,42,.5);opacity:0;pointer-events:none;transition:opacity .25s}
+  body.menu-buka .w-scrim{opacity:1;pointer-events:auto}
+  .w-pagebar{min-height:132px}
+  .w-pagebar-in{padding:20px 16px;gap:14px}
+  .w-pagebar h1{font-size:26px}
+  .w-pagebar p{font-size:14px}
+  .w-crumb{font-size:12px}
+  .w-pb-logo{max-height:52px;max-width:130px}
+}
+@media(max-width:360px){.w-merek img{height:32px}}
 </style>
 </head>
 <body>
@@ -181,8 +224,10 @@ nav.tab button.aktif{background:#fde9d6;color:#c2410c;font-weight:700;box-shadow
   <span class="w-wkt"><span>Standar Waktu Indonesia</span><b class="jam" id="wJam">00 : 00 : 00 WITA</b><span class="w-sp">/</span><b class="jam" id="wUtc">00 : 00 : 00 UTC</b></span>
 </div></div>
 <nav class="web-only w-nav" aria-label="Menu utama"><div class="w-nav-in">
+  <button type="button" class="w-burger" id="wBurger" aria-label="Buka menu" aria-controls="wMenu" aria-expanded="false"><span></span><span></span><span></span></button>
   <a class="w-merek" href="../#home"><img src="../logo-pemda-tegak.png?v=1" alt="Logo Pemerintah Kabupaten Hulu Sungai Utara"><img src="../logo-bpbd.png?v=1" alt="Logo BPBD Hulu Sungai Utara"></a>
-  <div class="w-menu"><a href="../#home">Home</a><a href="../#peta">Peta</a><a href="../ch/" class="aktif" aria-current="page">Curah Hujan</a><a href="../tma/">TMA</a><a href="../#data">Data</a><a href="../#download">Download</a></div>
+  <div class="w-menu" id="wMenu"><div class="w-draw-kop"><b>Menu</b><button type="button" class="w-tutup" id="wTutup" aria-label="Tutup menu">&times;</button></div><a href="../#home">Home</a><a href="../#peta">Peta</a><a href="../ch/" class="aktif" aria-current="page">Curah Hujan</a><a href="../tma/">TMA</a><a href="../#data">Data</a><a href="../#download">Download</a></div>
+  <div class="w-scrim" id="wScrim"></div>
 </div></nav>
 <div class="web-only w-pagebar"><div class="w-pagebar-in">
   <div>
@@ -531,6 +576,16 @@ function renderSemua() { renderDashboard(); renderRekap(); if (!$("inTgl").value
   muat();
 })();
 })();
+</script>
+<script>
+(function(){var b=document.getElementById("wBurger");if(!b)return;var bd=document.body;
+function m(o){bd.classList.toggle("menu-buka",!!o);b.setAttribute("aria-expanded",o?"true":"false");b.setAttribute("aria-label",o?"Tutup menu":"Buka menu")}
+b.addEventListener("click",function(){m(!bd.classList.contains("menu-buka"))});
+document.getElementById("wScrim").addEventListener("click",function(){m(false)});
+document.getElementById("wTutup").addEventListener("click",function(){m(false)});
+document.getElementById("wMenu").addEventListener("click",function(e){if(e.target.closest("a"))m(false)});
+document.addEventListener("keydown",function(e){if(e.key==="Escape")m(false)});
+window.addEventListener("resize",function(){if(window.innerWidth>900)m(false)});})();
 </script>
 </body>
 </html>
