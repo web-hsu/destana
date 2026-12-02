@@ -84,6 +84,11 @@ svg.gf text{font-family:var(--font)}
 .catatan{font-size:12.5px;color:var(--muted);margin:10px 0 0}
 .simpan-bar{margin-top:12px}
 .kosong-teks{padding:24px 12px;text-align:center;color:var(--muted)}
+.modal-sandi{position:fixed;inset:0;z-index:2000;background:rgba(15,32,45,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+.modal-sandi form{background:#fff;border-radius:16px;padding:22px;width:100%;max-width:380px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.modal-sandi h3{margin:0 0 4px;font-size:19px}.modal-sandi p{margin:0 0 14px;color:var(--muted);font-size:14px}
+.modal-sandi input{width:100%;margin-bottom:8px}.modal-sandi .gl{color:var(--err);font-size:13px;min-height:18px;margin-bottom:8px}
+.modal-sandi .aks{display:flex;gap:10px}.modal-sandi .aks .btn{flex:1;min-height:44px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);max-width:min(480px,92vw);padding:11px 18px;border-radius:10px;font-weight:600;color:#fff;opacity:0;pointer-events:none;transition:.25s;box-shadow:0 6px 24px rgba(0,0,0,.35);z-index:50}
 .toast.tampil{opacity:1;transform:translate(-50%,0)}.toast.ok{background:var(--ok)}.toast.err{background:var(--err)}
 .kaki{margin-top:8px}.kaki a{color:var(--brand)}
@@ -279,6 +284,15 @@ nav.tab button.aktif{background:#fde9d6;color:#c2410c;font-weight:700;box-shadow
   <div class="kaki-sumber"><span>Sumber:</span><b>BMKG · EWS PSDA Kalsel · Open-Meteo · GloFAS · Petugas Lapangan</b></div>
   <div style="font-size:13px;color:#a9bdb8;text-align:right">Pos duga: petugas lapangan</div>
 </div></footer>
+<div class="modal-sandi" id="mSandi" hidden role="dialog" aria-modal="true" aria-labelledby="mSandiJ">
+  <form id="fSandi" autocomplete="off">
+    <h3 id="mSandiJ">Khusus petugas</h3>
+    <p>Masukkan sandi untuk mengisi atau menghapus data TMA. Melihat dashboard dan rekap tidak memerlukan sandi.</p>
+    <input type="password" id="inSandi" placeholder="Sandi" autocomplete="current-password" required>
+    <div class="gl" id="glSandi" role="alert"></div>
+    <div class="aks"><button type="button" class="btn" id="btSandiBatal">Batal</button><button type="submit" class="btn utama" id="btSandiOk">Masuk</button></div>
+  </form>
+</div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="../data-modul.js?v=26"></script>
@@ -297,6 +311,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
 const API = (typeof API_BANJIR !== "undefined" && API_BANJIR) ? API_BANJIR : (localStorage.getItem("destanaApi") || "");
 let DATA = { baris: [], ambang: {}, kedaluwarsaJam: 48 };
+let SANDI = ""; try { SANDI = sessionStorage.getItem("tmaSandi") || ""; } catch (e) {}
 let RK = [];             // baris rekap yang sedang tampil (untuk tombol hapus)
 
 // ---------- tanggal & angka (semua WITA) ----------
@@ -346,16 +361,44 @@ function siapkanApi() {
   $("apiSimpan").onclick = () => { const v = $("apiIn").value.trim(); if (/^https:\/\/script\.google\.com\//.test(v)) { localStorage.setItem("destanaApi", v); location.reload(); } else toast("Alamat tidak valid", "err"); };
 }
 async function kirim(badan) {
-  const r = await fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(badan) });
+  const r = await fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(Object.assign({ sandi: SANDI }, badan)) });
   const j = await r.json();
-  if (j.error) throw new Error(j.error);
+  if (j.error) { if (/^Sandi/.test(j.error)) keluarMasuk(); throw new Error(j.error); }
   if (j.tma && Array.isArray(j.tma.baris)) DATA = j.tma;
   return j;
+}
+
+// ---------- sandi petugas (diperiksa di server) ----------
+function keluarMasuk() { SANDI = ""; try { sessionStorage.removeItem("tmaSandi"); } catch (e) {} }
+function pastikanMasuk() {
+  if (SANDI) return Promise.resolve(true);
+  if (!API) { siapkanApi(); return Promise.resolve(false); }
+  return new Promise(function (selesai) {
+    const m = $("mSandi"), f = $("fSandi"), inp = $("inSandi"), gl = $("glSandi"), ok = $("btSandiOk");
+    inp.value = ""; gl.textContent = ""; m.hidden = false; setTimeout(function () { inp.focus(); }, 50);
+    const tutup = function (hasil) { m.hidden = true; f.onsubmit = null; $("btSandiBatal").onclick = null; m.onclick = null; document.onkeydown = null; selesai(hasil); };
+    $("btSandiBatal").onclick = function () { tutup(false); };
+    m.onclick = function (e) { if (e.target === m) tutup(false); };
+    document.onkeydown = function (e) { if (e.key === "Escape") tutup(false); };
+    f.onsubmit = async function (e) {
+      e.preventDefault(); const v = inp.value; if (!v) return;
+      ok.disabled = true; ok.textContent = "Memeriksa…"; gl.textContent = "";
+      try {
+        const r = await fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ aksi: "tma_masuk", sandi: v }) });
+        const j = await r.json();
+        if (j.error) throw new Error(j.error);
+        SANDI = v; try { sessionStorage.setItem("tmaSandi", v); } catch (x) {}
+        tutup(true);
+      } catch (x) { gl.textContent = (x && x.message) || "Gagal memeriksa sandi"; inp.select(); }
+      finally { ok.disabled = false; ok.textContent = "Masuk"; }
+    };
+  });
 }
 
 // ---------- tab ----------
 function bukaTab(nama) {
   if (["dashboard", "input", "rekap"].indexOf(nama) < 0) nama = "dashboard";
+  if (nama === "input" && !SANDI) { pastikanMasuk().then(function (ok) { bukaTab(ok ? "input" : "dashboard"); }); return; }
   ["dashboard", "input", "rekap"].forEach(n => { $("v-" + n).hidden = n !== nama; });
   document.querySelectorAll("#tab button").forEach(b => b.classList.toggle("aktif", b.dataset.tab === nama));
   if (location.hash !== "#" + nama) history.replaceState(null, "", "#" + nama);
@@ -476,7 +519,8 @@ $("inSimpan").addEventListener("click", async () => {
   } catch (e) { pesan.textContent = "Gagal menyimpan: " + (e && e.message || "kesalahan tidak diketahui"); pesan.style.color = "#b3261e"; toast("Gagal menyimpan", "err"); }
   finally { bt.disabled = false; bt.textContent = teksBt; }
 });
-function keInput(tgl, kec) {
+async function keInput(tgl, kec) {
+  if (!(await pastikanMasuk())) return;
   aturBatasWaktu();
   $("inWaktu").value = tgl && tgl !== hariIni() ? tgl + "T08:00" : "";   // sel kosong hari lalu: isi tanggalnya (jam bisa diubah)
   bukaTab("input");
@@ -509,6 +553,7 @@ function renderRekap() {
       '</td><td class="rk-aksi" style="white-space:nowrap"><button type="button" class="btn kecil bahaya" data-hapus="' + i + '">Hapus</button></td></tr>'; }).join("") + "</tbody></table>";
 }
 async function hapus(x) {
+  if (!(await pastikanMasuk())) return;
   if (!confirm("Hapus pembacaan TMA " + x.kec + " " + fm(x.cm) + " m (" + wTeks(x.w) + ")?")) return;
   try { await kirim({ aksi: "tma_hapus", wi: x.wi, kec: x.kec, cm: x.cm }); toast("Pembacaan dihapus.", "ok"); renderSemua(); }
   catch (e) { toast("Gagal menghapus: " + (e && e.message || "kesalahan"), "err"); }
