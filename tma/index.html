@@ -1,83 +1,473 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="robots" content="noindex, nofollow">
-  <title>Input TMA — DESTANA Hulu Sungai Utara</title>
-  <link rel="stylesheet" href="../style.css?v=60">
-  <style>
-    body,body:not(.ekspor){background:var(--bg);font-family:var(--font)}
-    body:not(.ekspor) button,body:not(.ekspor) .btn{font-family:inherit}
-    .tma-halaman{max-width:520px;margin:0 auto;padding:24px 16px 40px}
-    .tma-kop{display:flex;align-items:center;flex-wrap:wrap;gap:10px 14px;margin-bottom:18px}
-    .tma-kop img{max-height:56px;max-width:190px;width:auto;height:auto}
-    .tma-kop h1{margin:0;font-size:20px;line-height:1.2;color:var(--brand)}
-    .tma-kop p{margin:2px 0 0;font-size:13px;color:var(--muted)}
-    .tma-kotak{background:#fff;border:1px solid var(--garis);border-radius:14px;padding:18px 20px 20px;box-shadow:0 1px 3px rgba(16,32,31,.06)}
-    .tma-kembali{display:inline-block;margin-top:14px;font-size:13px;color:var(--brand);text-decoration:none}
-    .tma-kembali:hover{text-decoration:underline}
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b4a6f">
+<meta name="robots" content="noindex, nofollow">
+<title>Tinggi Muka Air (TMA) — DESTANA Hulu Sungai Utara</title>
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png?v=1">
+<style>
+:root{--bg:#eef2f1;--kartu:#fff;--teks:#14232b;--muted:#5d6f78;--garis:#e1e8e6;--brand:#0b4a6f;--brand2:#3b8fc4;--ok:#1d7f4a;--err:#b3261e;
+  --lv0:#2e9e5b;--lv1:#e5b800;--lv2:#f08a00;--lv3:#d92d27;--font:"Inter","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--teks);font-family:var(--font);font-size:15px;line-height:1.45}
+button,input,select,textarea{font:inherit}
+.wrap{max-width:1000px;margin:0 auto;padding:0 16px 40px}
+header.kop{display:flex;align-items:center;gap:14px;padding:22px 0 14px}
+header.kop img{height:64px;width:auto}
+header.kop h1{margin:0;font-size:24px;color:var(--brand);line-height:1.15}
+header.kop p{margin:2px 0 0;color:var(--muted)}
+nav.tab{position:sticky;top:8px;z-index:20;display:flex;gap:6px;padding:6px;margin-bottom:16px;background:linear-gradient(135deg,#0b4a6f 0%,#0e6a99 100%);border-radius:14px;box-shadow:0 4px 14px rgba(11,74,111,.28)}
+nav.tab button svg{display:none;width:22px;height:22px;fill:currentColor}
+nav.tab button{flex:1;padding:11px 8px;border:0;background:transparent;border-radius:10px;font-weight:700;font-size:15px;color:#cfe6f4;cursor:pointer;transition:background .15s,color .15s}
+nav.tab button:hover{background:rgba(255,255,255,.14);color:#fff}
+nav.tab button.aktif{background:#fff;color:#0b4a6f;box-shadow:0 2px 6px rgba(0,0,0,.18)}
+.kartu{background:var(--kartu);border:1px solid var(--garis);border-radius:16px;box-shadow:0 2px 8px rgba(16,32,31,.06);padding:18px 20px;margin-bottom:16px}
+.kartu h2{margin:0 0 12px;font-size:18px}
+.kartu h2 small{font-weight:500;color:var(--muted);font-size:13px;margin-left:6px}
+.baris{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
+.baris>label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:var(--muted)}
+input,select,textarea{font-size:16px;padding:10px 12px;border:1px solid #cfdad7;border-radius:10px;background:#fff;color:var(--teks);min-width:0}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--brand2);border-color:var(--brand2)}
+.btn{display:inline-flex;align-items:center;justify-content:center;padding:10px 16px;border:1px solid #cfdad7;background:#fff;border-radius:10px;font-weight:700;cursor:pointer;color:var(--teks);text-decoration:none}
+.btn:hover{border-color:var(--brand);color:var(--brand)}
+.btn.utama{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.utama:hover{background:#08395a;color:#fff}
+.btn:disabled{opacity:.6;cursor:wait}
+.btn.kecil{padding:5px 10px;font-size:13px}
+.btn.bahaya{color:var(--err)}
+.kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.kpi div{background:#fff;border:1px solid var(--garis);border-radius:14px;padding:14px 16px}
+.kpi .lb{font-size:12px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:var(--muted)}
+.kpi .n{font-size:28px;font-weight:800;line-height:1.2}
+.kpi .n small{font-size:14px;font-weight:600;color:var(--muted);margin-left:3px}
+.kpi .s{font-size:12.5px;color:var(--muted)}
+.peringatan{background:#fff8e6;border:1px solid #f1e0aa;border-radius:12px;padding:12px 16px;margin-bottom:16px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.peringatan.ok{background:#e4f4ea;border-color:#b9dfc8}
+.peringatan.err{background:#fbe1df;border-color:#f0b7b2}
+.tbl-bungkus{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.3px;color:var(--muted);text-align:left;padding:8px 10px;border-bottom:2px solid var(--garis);white-space:nowrap;background:#f6f9f8}
+td{padding:8px 10px;border-bottom:1px solid var(--garis);vertical-align:middle}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+td.kec{font-weight:700;white-space:nowrap}
+.mat td,.mat th{text-align:center;padding:7px 6px;white-space:nowrap}
+.mat td.kec{text-align:left}
+/* status TMA: 0 Normal, 1 Waspada, 2 Siaga, 3 Awas */
+.sel{border-radius:8px;font-weight:700;font-variant-numeric:tabular-nums;min-width:52px;display:inline-block;padding:3px 6px}
+.sel.s0{background:var(--lv0);color:#fff}.sel.s1{background:var(--lv1);color:#3b3000}.sel.s2{background:var(--lv2);color:#fff}.sel.s3{background:var(--lv3);color:#fff}
+.sel.kosong{background:#fff;color:var(--err);border:1.5px dashed #e8a7a2;cursor:pointer}
+.lencana{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;color:#fff;background:#8aa0ab;white-space:nowrap}
+.lencana.s0{background:var(--lv0)}.lencana.s1{background:var(--lv1);color:#3b3000}.lencana.s2{background:var(--lv2)}.lencana.s3{background:var(--lv3)}
+/* TMA terbaru per kecamatan */
+.tb-baris{display:grid;grid-template-columns:130px 1fr 270px;gap:6px 14px;align-items:center;padding:7px 0;border-bottom:1px solid #edf2f0}
+.tb-baris:last-child{border-bottom:0}
+.tb-baris .nm{font-weight:700}
+.tb-baris .bar{position:relative;height:14px;background:#e6edeb;border-radius:7px;overflow:hidden}
+.tb-baris .bar i{display:block;height:100%;border-radius:7px}
+.tb-baris .bar b{position:absolute;top:0;bottom:0;width:2px;background:rgba(20,35,43,.55)}
+.tb-baris .bar b.w{background:#b08d00}.tb-baris .bar b.si{background:#d97400}.tb-baris .bar b.aw{background:#b3261e}
+.tb-baris .nl{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13.5px}
+.tb-baris .nl small{color:var(--muted);font-size:12.5px}
+.tb-baris .kosong-t{color:var(--err);font-size:13px}
+.tb-legenda{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:10px}
+.tb-legenda i{display:inline-block;width:3px;height:11px;margin-right:5px;vertical-align:-1px}
+.grafik-kepala{display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.grafik-kepala h2{margin:0}
+svg.gf{width:100%;height:auto;display:block}
+svg.gf text{font-family:var(--font)}
+.tbl-in input,.tbl-in select{width:100%;max-width:150px}
+.tbl-in td.st{font-size:12.5px;color:var(--muted)}
+.tbl-in td.st.ada{color:var(--ok);font-weight:600}
+.tbl-in tr.beda{background:#fffaf0}
+.catatan{font-size:12.5px;color:var(--muted);margin:10px 0 0}
+.simpan-bar{margin-top:12px}
+.kosong-teks{padding:24px 12px;text-align:center;color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);max-width:min(480px,92vw);padding:11px 18px;border-radius:10px;font-weight:600;color:#fff;opacity:0;pointer-events:none;transition:.25s;box-shadow:0 6px 24px rgba(0,0,0,.35);z-index:50}
+.toast.tampil{opacity:1;transform:translate(-50%,0)}.toast.ok{background:var(--ok)}.toast.err{background:var(--err)}
+.kaki{margin-top:8px}.kaki a{color:var(--brand)}
+[hidden]{display:none!important}
+@media(max-width:720px){
+html{-webkit-text-size-adjust:100%}
+body{font-size:15px;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+.wrap{padding:0 12px 24px}
+header.kop{padding:14px 0 10px;gap:10px}header.kop img{height:44px}header.kop h1{font-size:19px}header.kop p{font-size:13px}
+/* menu di bawah */
+nav.tab{position:fixed;top:auto;left:0;right:0;bottom:0;z-index:40;margin:0;gap:0;padding:0 0 env(safe-area-inset-bottom);background:linear-gradient(180deg,#0e6a99 0%,#0b4a6f 100%);border-radius:18px 18px 0 0;box-shadow:0 -6px 20px rgba(8,40,62,.35)}
+nav.tab button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:64px;border:0;border-radius:0;background:transparent;color:#a9cfe6;font-size:12px;font-weight:700;position:relative}
+nav.tab button:hover{background:transparent;color:#fff}
+nav.tab button svg{display:block}
+nav.tab button.aktif{background:transparent;color:#fff;box-shadow:none}
+nav.tab button.aktif::before{content:"";position:absolute;top:6px;left:50%;width:56px;height:34px;transform:translateX(-50%);background:rgba(255,255,255,.2);border-radius:17px;z-index:0}
+nav.tab button.aktif svg,nav.tab button.aktif span{position:relative;z-index:1}
+nav.tab button.aktif span{font-weight:800}
+.kartu{padding:14px;border-radius:14px}
+.kartu h2{font-size:17px}
+.kpi{grid-template-columns:1fr 1fr;gap:10px}.kpi .n{font-size:24px}
+.baris>label{flex:1 1 140px}.baris>label input,.baris>label select{width:100%}
+.btn{min-height:44px}.btn.kecil{min-height:36px;padding:6px 12px}
+.peringatan .btn{width:100%}
+/* TMA terbaru: nama + nilai di baris atas, batang di bawah */
+.tb-baris{grid-template-columns:1fr;gap:5px;padding:10px 0}
+.tb-baris .nm{grid-row:1}
+.tb-baris .nl{grid-row:2}
+.tb-baris .bar{grid-row:3}
+/* input: satu kecamatan = satu kartu (baris 1: nama + pembacaan terakhir, baris 2: TMA | Tren) */
+.tbl-in thead{display:none}
+.tbl-in,.tbl-in tbody{display:block}
+.tbl-in tr{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;padding:14px;margin-bottom:12px;border:1px solid var(--garis);border-radius:14px;background:#fff}
+.tbl-in tr.beda{border-color:#e0a000;background:#fffaf0}
+.tbl-in td{display:block;padding:0;border:0}
+.tbl-in td.kec{grid-column:1/3;grid-row:1;align-self:center;font-size:17px}
+.tbl-in td.st{grid-column:1/3;grid-row:2;padding:4px 10px;border-radius:999px;background:#eef2f1;color:var(--muted);font-size:12px;font-weight:700;justify-self:start}
+.tbl-in td.st.ada{background:#e4f4ea;color:var(--ok)}
+.tbl-in td:nth-child(2){grid-column:1;grid-row:3;position:relative}
+.tbl-in td:nth-child(3){grid-column:2;grid-row:3;position:relative}
+.tbl-in td:nth-child(2)::before,.tbl-in td:nth-child(3)::before{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:3px}
+.tbl-in td:nth-child(2)::before{content:"TMA (meter)"}
+.tbl-in td:nth-child(3)::before{content:"Tren"}
+.tbl-in input,.tbl-in select{max-width:none;width:100%;min-height:46px;font-size:18px}
+.simpan-bar{position:sticky;bottom:calc(64px + env(safe-area-inset-bottom));z-index:10;margin:12px -14px 0;padding:18px 14px 10px;background:linear-gradient(to top,#fff 78%,rgba(255,255,255,0))}
+#inSimpan{box-shadow:0 4px 14px rgba(11,74,111,.3)}
+/* rekap: satu data = satu kartu */
+#rkTabel table,#rkTabel tbody{display:block}#rkTabel thead{display:none}
+#rkTabel tr{display:grid;grid-template-columns:1fr auto;gap:4px 10px;padding:12px;margin-bottom:10px;border:1px solid var(--garis);border-radius:12px}
+#rkTabel td{display:block;padding:0;border:0;text-align:left!important;white-space:normal!important}
+#rkTabel td[data-l]::before{content:attr(data-l) ": ";color:var(--muted);font-size:12px}
+#rkTabel td.rk-judul{grid-column:1}#rkTabel td.rk-mm{grid-column:2;grid-row:1;font-size:18px}
+#rkTabel td.rk-aksi{grid-column:1/3;display:flex;gap:8px;margin-top:6px}#rkTabel td.rk-aksi .btn{flex:1}
+#rkTabel td:empty{display:none}
+#rkRingkas th,#rkRingkas td{padding:7px 6px;font-size:13px}
+.mat td,.mat th{padding:5px 3px;font-size:12px}.sel{min-width:40px;padding:3px 2px}
+.toast{bottom:calc(84px + env(safe-area-inset-bottom))}
+.kaki{text-align:center}
+}
+@media(max-width:360px){.kpi .n{font-size:21px}.tbl-in td.kec{font-size:16px}.tbl-in input,.tbl-in select{font-size:17px}}
+</style>
 </head>
 <body>
-<main class="tma-halaman">
-  <div class="tma-kop">
-    <img src="../logo-agung.png?v=1" alt="Logo Pemerintah Kabupaten Hulu Sungai Utara">
-    <img src="../logo-bpbd.png?v=1" alt="Logo BPBD Hulu Sungai Utara">
-    <div>
-      <h1>Input Tinggi Muka Air (TMA)</h1>
-      <p>DESTANA — petugas pos duga</p>
+<div class="wrap">
+  <header class="kop">
+    <img src="../logo-bangkit.png" alt="Logo Bangkit" onerror="this.style.display='none'">
+    <div><h1>Tinggi Muka Air (TMA)</h1><p>DESTANA — petugas pos duga</p></div>
+  </header>
+
+  <nav class="tab" id="tab">
+    <button type="button" data-tab="dashboard" class="aktif"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13h6V4H4zm0 7h6v-5H4zm10 0h6V11h-6zm0-16v5h6V4z"/></svg><span>Dashboard</span></button>
+    <button type="button" data-tab="input"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17.25V21h3.75L17.8 9.94l-3.75-3.75zM20.7 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75z"/></svg><span>Input</span></button>
+    <button type="button" data-tab="rekap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm2 4v2h10V7zm0 4v2h10v-2zm0 4v2h6v-2z"/></svg><span>Rekap</span></button>
+  </nav>
+
+  <div id="galat" hidden></div>
+
+  <!-- ================= DASHBOARD ================= -->
+  <section id="v-dashboard">
+    <div id="dbPeringatan"></div>
+    <div class="kartu">
+      <h2 style="margin-bottom:14px">Kondisi terkini <small id="dbWaktuTeks"></small></h2>
+      <div class="kpi" id="dbKpi" style="margin:0"></div>
     </div>
-  </div>
-  <div class="tma-kotak" id="formArea">Memuat formulir…</div>
-  <a class="tma-kembali" href="../">← Kembali ke dashboard DESTANA</a>
-</main>
+    <div class="kartu"><h2>TMA terbaru per kecamatan <small>hulu ke hilir</small></h2><div id="dbTerbaru"></div></div>
+    <div class="kartu">
+      <div class="grafik-kepala"><h2>Tren TMA 7 hari <small id="trTeks"></small></h2><select id="trKec" aria-label="Kecamatan"></select></div>
+      <div id="dbTren"></div>
+    </div>
+    <div class="kartu"><h2>Kelengkapan 7 hari terakhir <small>nilai tertinggi per hari; klik sel kosong untuk mengisi</small></h2><div class="tbl-bungkus" id="dbMatriks"></div></div>
+  </section>
+
+  <!-- ================= INPUT ================= -->
+  <section id="v-input" hidden>
+    <div class="kartu">
+      <h2>Input tinggi muka air</h2>
+      <div class="baris" style="margin-bottom:12px">
+        <label style="flex:1 1 220px">Waktu bacaan (WITA), kosongkan = sekarang<input type="datetime-local" id="inWaktu"></label>
+        <button type="button" class="btn" id="inSekarang">Pakai waktu sekarang</button>
+      </div>
+      <div class="tbl-bungkus"><table class="tbl-in"><thead><tr><th>Kecamatan</th><th>TMA (meter)</th><th>Tren</th><th>Pembacaan terakhir</th></tr></thead><tbody id="inBaris"></tbody></table></div>
+      <label style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:var(--muted);margin-top:14px">Catatan (opsional)<input type="text" id="inCat" maxlength="200" placeholder="mis. dibaca pukul 07.00 pagi"></label>
+      <div id="inPesan" class="catatan" role="alert"></div>
+      <div class="simpan-bar"><button type="button" class="btn utama" id="inSimpan" style="width:100%;padding:13px">Simpan pembacaan TMA</button></div>
+      <p class="catatan">Isi hanya kecamatan yang dibaca; yang dikosongkan tidak disimpan. TMA dalam meter, boleh memakai koma atau titik, paling banyak 2 angka di belakang koma (contoh 1,50), rentang -1 sampai 30. Tren terisi otomatis dari pembacaan terakhir dan bisa diubah. Waktu bacaan tidak boleh di masa depan atau lebih dari 7 hari lalu. Pembacaan lebih tua dari 48 jam tidak dihitung dalam analisis banjir.</p>
+    </div>
+  </section>
+
+  <!-- ================= REKAP ================= -->
+  <section id="v-rekap" hidden>
+    <div class="kartu">
+      <h2>Rekap pembacaan TMA</h2>
+      <div class="baris">
+        <label>Dari<input type="date" id="rkDari"></label>
+        <label>Sampai<input type="date" id="rkSampai"></label>
+        <label>Kecamatan<select id="rkKec"></select></label>
+        <button type="button" class="btn" id="rkCsv">Unduh CSV</button>
+      </div>
+      <p class="catatan">Menampilkan pembacaan 30 hari terakhir.</p>
+    </div>
+    <div class="kartu"><h2>Ringkasan per kecamatan <small id="rkRingTeks"></small></h2><div class="tbl-bungkus" id="rkRingkas"></div></div>
+    <div class="kartu"><h2>Daftar pembacaan <small id="rkJumlah"></small></h2><div class="tbl-bungkus" id="rkTabel"></div></div>
+  </section>
+
+  <p class="kaki"><a href="../">← Kembali ke dashboard DESTANA</a></p>
+</div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<!-- Fungsi bantu yang biasanya disediakan app.js; dibutuhkan oleh kirimForm() di data-modul.js -->
-<script>
-const $ = id => document.getElementById(id);
-const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
-let kecAktif = null;
-function toast(teks, jenis) {
-  const el = $("toast"); el.textContent = teks;
-  el.className = "toast tampil " + (jenis === "err" ? "err" : "ok");
-  clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove("tampil"), jenis === "err" ? 6500 : 3500);
-}
-function render() {}
-// dipanggil kirimForm() setelah simpan berhasil: kosongkan isian pembacaan, nama petugas dan PIN dipertahankan
-function tutupModal() { setTimeout(() => { const f = document.querySelector("form[data-form]"); if (f) { ["m", "cm", "waktu", "catatan"].forEach(n => { if (f.elements[n]) f.elements[n].value = ""; }); if (f.elements.m) f.elements.m.focus(); } }, 0); }
-</script>
 <script src="../data-modul.js?v=26"></script>
 <script>
 (function () {
-  const area = $("formArea");
-  if (typeof KEC === "undefined" || typeof kirimForm !== "function") {
-    area.innerHTML = '<b>Formulir tidak bisa dimuat.</b><p class="petunjuk">Pastikan <code>data-modul.js</code> sudah terunggah di folder utama DESTANA (satu tingkat di atas folder ini), lalu muat ulang dengan Ctrl+F5.</p>';
-    return;
-  }
-  const kec = '<label>Kecamatan<select name="kec" required>' + KEC.slice().sort((a, b) => a.localeCompare(b)).map(n => '<option>' + esc(n) + '</option>').join("") + '</select></label>';
-  // nama petugas dan PIN tidak lagi diisi; nilai tersembunyi ini hanya agar kirimForm() di data-modul.js tetap berjalan
-  const akhir = '<input type="hidden" name="petugas" value="Petugas pos duga"><input type="hidden" name="pin" value="-">';
-  area.innerHTML = '<form class="form-banjir" data-form="tma">' + kec +
-    '<div class="baris2"><label>TMA (meter)<input name="m" type="text" required inputmode="decimal" autocomplete="off" placeholder="contoh: 1,50"></label><input type="hidden" name="cm">' +
-    '<label>Tren<select name="tren"><option value="naik">Naik</option><option value="tetap" selected>Tetap</option><option value="turun">Turun</option></select></label></div>' +
-    '<label>Waktu bacaan WITA (kosongkan = sekarang)<input name="waktu" type="datetime-local"></label>' +
-    '<label>Nama pos duga (opsional)<input name="pos" maxlength="80"></label>' +
-    '<label>Catatan (opsional)<input name="catatan" maxlength="200"></label>' + akhir +
-    '<button type="submit">Simpan pembacaan</button><p class="petunjuk">Waktu bacaan tidak boleh di masa depan atau lebih dari 7 hari lalu. Pembacaan lebih tua dari 48 jam tidak dihitung dalam analisis.</p></form>';
-  document.addEventListener("submit", e => {
-    const f = e.target.closest("form[data-form]"); if (!f) return;
-    e.preventDefault();
-    // petugas mengisi meter (koma atau titik); data dikirim ke server dalam cm
-    const teks = f.elements.m.value.trim().replace(",", "."), m = Number(teks);
-    if (!/^-?\d+(\.\d{1,2})?$/.test(teks) || m < -1 || m > 30) {
-      toast("Isi TMA dalam meter, -1 sampai 30, paling banyak 2 angka di belakang koma (contoh: 1,50)", "err");
-      f.elements.m.focus(); return;
-    }
-    f.elements.cm.value = Math.round(m * 100);
-    try { kirimForm(f); } catch (err) { console.error(err); toast("Gagal mengirim: " + (err && err.message || "kesalahan tidak diketahui"), "err"); }
+"use strict";
+// Urutan hulu ke hilir (sama dengan dashboard utama)
+const KEC = ["Haur Gading", "Amuntai Utara", "Banjang", "Amuntai Tengah", "Amuntai Selatan", "Sungai Tabukan", "Sungai Pandan", "Babirik", "Danau Panggang", "Paminggir"];
+const STATUS = ["Normal", "Waspada", "Siaga", "Awas"], WARNA = ["#2e9e5b", "#e5b800", "#f08a00", "#d92d27"];
+const TREN = { naik: "↑ naik", tetap: "→ tetap", turun: "↓ turun" };
+const BATAS_HARI = 7, TAMPIL_MAKS = 300;
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+const API = (typeof API_BANJIR !== "undefined" && API_BANJIR) ? API_BANJIR : (localStorage.getItem("destanaApi") || "");
+let DATA = { baris: [], ambang: {}, kedaluwarsaJam: 48 };
+let RK = [];             // baris rekap yang sedang tampil (untuk tombol hapus)
+
+// ---------- tanggal & angka (semua WITA) ----------
+const WITA = "Asia/Makassar";
+const sekarangStr = () => new Date().toLocaleString("sv-SE", { timeZone: WITA }).slice(0, 16);   // "YYYY-MM-DD HH:mm"
+const hariIni = () => sekarangStr().slice(0, 10);
+const geser = (t, n) => { const d = new Date(t + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const msW = w => Date.parse(String(w).slice(0, 16).replace(" ", "T") + ":00+08:00");
+const umurJam = w => (Date.now() - msW(w)) / 36e5;
+const umurTeks = j => j < 1 ? Math.max(1, Math.round(j * 60)) + " menit lalu" : j < 48 ? Math.round(j) + " jam lalu" : Math.round(j / 24) + " hari lalu";
+const tglPendek = t => new Date(t + "T00:00:00Z").toLocaleDateString("id-ID", { timeZone: "UTC", day: "numeric", month: "short" });
+const tglId = t => new Date(t + "T00:00:00Z").toLocaleDateString("id-ID", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long", year: "numeric" });
+const hariPendek = t => new Date(t + "T00:00:00Z").toLocaleDateString("id-ID", { timeZone: "UTC", weekday: "short" });
+const fm = cm => cm == null || isNaN(cm) ? "—" : (cm / 100).toLocaleString("id-ID", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const wTeks = w => tglPendek(String(w).slice(0, 10)) + " " + String(w).slice(11, 16).replace(":", ".");
+
+function ambang(k) { return DATA.ambang[k] || { waspada: 150, siaga: 200, awas: 250 }; }
+function statusCm(k, cm) { const a = ambang(k); return cm >= a.awas ? 3 : cm >= a.siaga ? 2 : cm >= a.waspada ? 1 : 0; }
+function terbaru(k) { let b = null; DATA.baris.forEach(r => { if (r.kec === k && (!b || r.w >= b.w)) b = r; }); return b; }
+const valid = r => !!r && umurJam(r.w) <= (DATA.kedaluwarsaJam || 48);
+
+function toast(teks, jenis) {
+  const el = $("toast"); el.textContent = teks; el.className = "toast tampil " + (jenis === "err" ? "err" : "ok");
+  clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove("tampil"), jenis === "err" ? 6500 : 3200);
+}
+function tampilGalat(pesan, tombol) {
+  const g = $("galat"); g.hidden = !pesan; if (!pesan) return;
+  g.innerHTML = '<div class="peringatan err"><span>' + esc(pesan) + "</span>" + (tombol ? '<button type="button" class="btn kecil" id="galatUlang">Coba lagi</button>' : "") + "</div>";
+  if (tombol) $("galatUlang").onclick = muat;
+}
+
+// ---------- jaringan ----------
+async function muat() {
+  tampilGalat("");
+  if (!API) { siapkanApi(); return; }
+  try {
+    const r = await fetch(API + (API.indexOf("?") < 0 ? "?" : "&") + "d=tma&hari=30", { cache: "no-store" });
+    const j = await r.json();
+    if (j.error) throw new Error(j.error);
+    if (!Array.isArray(j.baris)) throw new Error("backend belum diperbarui: tempel Kode.gs terbaru di Apps Script lalu deploy versi baru");
+    DATA = j; renderSemua();
+  } catch (e) { tampilGalat("Data TMA belum dapat dimuat: " + (e && e.message || "periksa koneksi internet") + ".", true); }
+}
+function siapkanApi() {
+  const g = $("galat"); g.hidden = false;
+  g.innerHTML = '<div class="peringatan err"><span>Alamat API belum diketahui. Tempel alamat Web App (…/exec) dari Apps Script:</span><span class="baris"><input id="apiIn" style="min-width:260px" placeholder="https://script.google.com/macros/s/…/exec"><button type="button" class="btn kecil" id="apiSimpan">Simpan</button></span></div>';
+  $("apiSimpan").onclick = () => { const v = $("apiIn").value.trim(); if (/^https:\/\/script\.google\.com\//.test(v)) { localStorage.setItem("destanaApi", v); location.reload(); } else toast("Alamat tidak valid", "err"); };
+}
+async function kirim(badan) {
+  const r = await fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(badan) });
+  const j = await r.json();
+  if (j.error) throw new Error(j.error);
+  if (j.tma && Array.isArray(j.tma.baris)) DATA = j.tma;
+  return j;
+}
+
+// ---------- tab ----------
+function bukaTab(nama) {
+  if (["dashboard", "input", "rekap"].indexOf(nama) < 0) nama = "dashboard";
+  ["dashboard", "input", "rekap"].forEach(n => { $("v-" + n).hidden = n !== nama; });
+  document.querySelectorAll("#tab button").forEach(b => b.classList.toggle("aktif", b.dataset.tab === nama));
+  if (location.hash !== "#" + nama) history.replaceState(null, "", "#" + nama);
+  window.scrollTo(0, 0);
+}
+$("tab").addEventListener("click", e => { const b = e.target.closest("[data-tab]"); if (b) bukaTab(b.dataset.tab); });
+
+// ---------- DASHBOARD ----------
+function renderDashboard() {
+  const isi = KEC.map(k => { const r = terbaru(k); return { k: k, r: r, ok: valid(r), s: r ? statusCm(k, r.cm) : 0 }; });
+  const okL = isi.filter(x => x.ok), belum = isi.filter(x => !x.ok).map(x => x.k);
+  $("dbWaktuTeks").textContent = tglId(hariIni()) + " · " + sekarangStr().slice(11).replace(":", ".") + " WITA";
+  $("dbPeringatan").innerHTML = belum.length
+    ? '<div class="peringatan"><span><b>' + belum.length + ' kecamatan belum ada pembacaan dalam ' + (DATA.kedaluwarsaJam || 48) + ' jam terakhir:</b> ' + esc(belum.join(", ")) + '.</span><button type="button" class="btn kecil utama" data-isi="">Isi sekarang</button></div>'
+    : '<div class="peringatan ok"><span><b>Pembacaan TMA lengkap</b> di semua kecamatan (≤ ' + (DATA.kedaluwarsaJam || 48) + ' jam).</span></div>';
+  const mx = okL.reduce((m, x) => !m || x.r.cm > m.r.cm ? x : m, null), sMaks = okL.reduce((m, x) => Math.max(m, x.s), 0), nNaik = okL.filter(x => x.r.tren === "naik").length;
+  $("dbKpi").innerHTML =
+    '<div><div class="lb">Terbaca</div><div class="n">' + okL.length + '<small>dari ' + KEC.length + '</small></div><div class="s">' + (belum.length ? "belum: " + esc(belum.join(", ")) : "lengkap") + '</div></div>' +
+    '<div><div class="lb">Tertinggi</div><div class="n">' + (mx ? fm(mx.r.cm) : "—") + '<small>m</small></div><div class="s">' + (mx ? esc(mx.k) : "belum ada data") + '</div></div>' +
+    '<div><div class="lb">Status tertinggi</div><div class="n" style="color:' + WARNA[sMaks] + '">' + (okL.length ? STATUS[sMaks] : "—") + '</div><div class="s">' + (okL.length ? okL.filter(x => x.s === sMaks).length + " kecamatan" : "belum ada data") + '</div></div>' +
+    '<div><div class="lb">Sedang naik</div><div class="n">' + nNaik + '<small>kecamatan</small></div><div class="s">tren pembacaan terakhir</div></div>';
+  // TMA terbaru per kecamatan
+  const awasMaks = KEC.reduce((m, k) => Math.max(m, ambang(k).awas), 0), mk = Math.max(awasMaks * 1.05, okL.reduce((m, x) => Math.max(m, x.r.cm), 0) * 1.1, 100);
+  $("dbTerbaru").innerHTML = isi.map(x => {
+    const a = ambang(x.k), tk = v => 'style="left:' + Math.min(99.5, v / mk * 100) + '%"';
+    const bar = '<div class="bar">' + (x.ok ? '<i style="width:' + Math.max(1, Math.min(100, x.r.cm / mk * 100)) + '%;background:' + WARNA[x.s] + '"></i>' : "") + '<b class="w" ' + tk(a.waspada) + '></b><b class="si" ' + tk(a.siaga) + '></b><b class="aw" ' + tk(a.awas) + '></b></div>';
+    const nl = x.ok
+      ? '<b>' + fm(x.r.cm) + ' m</b><span class="lencana s' + x.s + '">' + STATUS[x.s] + '</span><small>' + (TREN[x.r.tren] || "") + ' · ' + umurTeks(umurJam(x.r.w)) + '</small>'
+      : x.r ? '<span class="kosong-t">belum ada pembacaan ≤ ' + (DATA.kedaluwarsaJam || 48) + ' jam</span><small>terakhir ' + fm(x.r.cm) + ' m · ' + umurTeks(umurJam(x.r.w)) + '</small>' : '<span class="kosong-t">belum ada pembacaan</span>';
+    return '<div class="tb-baris"><div class="nm">' + esc(x.k) + '</div>' + bar + '<div class="nl">' + nl + '</div></div>';
+  }).join("") + '<div class="tb-legenda"><span><i style="background:#b08d00"></i>ambang Waspada</span><span><i style="background:#d97400"></i>ambang Siaga</span><span><i style="background:#b3261e"></i>ambang Awas</span></div>';
+  renderTren(); renderMatriks();
+}
+function renderTren() {
+  const sel = $("trKec"), k = sel.value || KEC[0], a = ambang(k), hari = hariIni();
+  const t0 = msW(geser(hari, -6) + " 00:00"), t1 = msW(geser(hari, 1) + " 00:00");
+  const pts = DATA.baris.filter(r => r.kec === k && msW(r.w) >= t0 && msW(r.w) <= t1).sort((p, q) => p.w < q.w ? -1 : p.w > q.w ? 1 : 0);
+  $("trTeks").textContent = pts.length ? pts.length + " pembacaan" : "";
+  if (!pts.length) { $("dbTren").innerHTML = '<div class="kosong-teks">Belum ada pembacaan TMA ' + esc(k) + ' dalam 7 hari terakhir.</div>'; return; }
+  const W = 520, H = 280, L = 46, R = 12, T = 18, B = 44, pw = W - L - R, ph = H - T - B;
+  const lo = Math.min(0, Math.min.apply(null, pts.map(p => p.cm))), hi = Math.max(a.awas, Math.max.apply(null, pts.map(p => p.cm))) * 1.08;
+  const X = w => L + (msW(w) - t0) / (t1 - t0) * pw, Y = cm => T + ph * (1 - (cm - lo) / (hi - lo));
+  let s = '<svg class="gf" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Tren TMA 7 hari ' + esc(k) + '">';
+  [0, .5, 1].forEach(f => { const cm = lo + (hi - lo) * f, y = Y(cm); s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y + '" y2="' + y + '" stroke="#e1e8e6"/><text x="' + (L - 6) + '" y="' + (y + 5) + '" font-size="14" fill="#5d6f78" text-anchor="end">' + fm(cm) + '</text>'; });
+  [[a.waspada, "#b08d00", "Waspada"], [a.siaga, "#d97400", "Siaga"], [a.awas, "#d92d27", "Awas"]].forEach(v => {
+    if (v[0] < lo || v[0] > hi) return; const y = Y(v[0]);
+    s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y + '" y2="' + y + '" stroke="' + v[1] + '" stroke-dasharray="5 4"/><text x="' + (W - R - 2) + '" y="' + (y - 4) + '" font-size="13" fill="' + v[1] + '" text-anchor="end">' + v[2] + ' ' + fm(v[0]) + '</text>';
   });
+  for (let i = 0; i < 7; i++) {
+    const d = geser(hari, i - 6), x = L + (msW(d + " 00:00") - t0) / (t1 - t0) * pw;
+    s += '<line x1="' + x + '" x2="' + x + '" y1="' + T + '" y2="' + (T + ph) + '" stroke="#eef2f1"/><text x="' + (x + pw / 14) + '" y="' + (H - 24) + '" font-size="13" font-weight="' + (d === hari ? 800 : 500) + '" fill="#14232b" text-anchor="middle">' + esc(hariPendek(d)) + '</text><text x="' + (x + pw / 14) + '" y="' + (H - 8) + '" font-size="13" fill="#5d6f78" text-anchor="middle">' + tglPendek(d) + '</text>';
+  }
+  s += '<polyline points="' + pts.map(p => X(p.w) + "," + Y(p.cm)).join(" ") + '" fill="none" stroke="#0b4a6f" stroke-width="2.4" stroke-linejoin="round"/>';
+  pts.forEach((p, i) => { s += '<circle cx="' + X(p.w) + '" cy="' + Y(p.cm) + '" r="' + (i === pts.length - 1 ? 5 : 3.5) + '" fill="' + WARNA[statusCm(k, p.cm)] + '" stroke="#fff" stroke-width="1.2"><title>' + fm(p.cm) + ' m · ' + esc(wTeks(p.w)) + '</title></circle>'; });
+  const u = pts[pts.length - 1]; s += '<text x="' + Math.min(X(u.w), W - 28) + '" y="' + (Y(u.cm) - 10) + '" font-size="14" font-weight="800" fill="#14232b" text-anchor="middle">' + fm(u.cm) + '</text></svg>';
+  $("dbTren").innerHTML = s;
+}
+function renderMatriks() {
+  const hari = []; for (let i = 6; i >= 0; i--) hari.push(geser(hariIni(), -i));
+  $("dbMatriks").innerHTML = '<table class="mat"><thead><tr><th style="text-align:left">Kecamatan</th>' + hari.map(h => "<th>" + esc(hariPendek(h)) + "<br>" + esc(tglPendek(h)) + "</th>").join("") + "</tr></thead><tbody>" +
+    KEC.map(k => '<tr><td class="kec">' + esc(k) + "</td>" + hari.map(h => {
+      const rs = DATA.baris.filter(r => r.kec === k && r.w.slice(0, 10) === h), m = rs.reduce((q, r) => q == null || r.cm > q ? r.cm : q, null);
+      return "<td>" + (m != null ? '<span class="sel s' + statusCm(k, m) + '" title="' + STATUS[statusCm(k, m)] + " · " + rs.length + ' pembacaan">' + fm(m) + "</span>" : '<span class="sel kosong" data-isi="' + h + '" data-kec="' + esc(k) + '">—</span>') + "</td>";
+    }).join("") + "</tr>").join("") + "</tbody></table>";
+}
+$("trKec").addEventListener("change", renderTren);
+
+// ---------- INPUT ----------
+function renderInput() {
+  $("inBaris").innerHTML = KEC.map(k => {
+    const r = terbaru(k), ada = valid(r);
+    return '<tr data-kec="' + esc(k) + '"><td class="kec">' + esc(k) + '</td>' +
+      '<td><input inputmode="decimal" class="m" autocomplete="off" placeholder="mis. 1,50"></td>' +
+      '<td><select class="tr"><option value="naik">Naik</option><option value="tetap" selected>Tetap</option><option value="turun">Turun</option></select></td>' +
+      '<td class="st' + (ada ? " ada" : "") + '">' + (r ? "Terakhir " + fm(r.cm) + " m · " + STATUS[statusCm(k, r.cm)] + " · " + umurTeks(umurJam(r.w)) : "Belum ada pembacaan") + "</td></tr>";
+  }).join("");
+  $("inPesan").textContent = "";
+}
+function aturBatasWaktu() {
+  const w = $("inWaktu"), now = sekarangStr().replace(" ", "T");
+  w.max = now; w.min = geser(hariIni(), -BATAS_HARI) + "T" + now.slice(11);
+}
+$("inBaris").addEventListener("input", e => {
+  const tr = e.target.closest("tr"); if (!tr) return;
+  const m = tr.querySelector(".m"), sel = tr.querySelector(".tr");
+  tr.classList.toggle("beda", m.value.trim() !== "");
+  if (e.target === m && !sel.dataset.manual) {            // tren otomatis dari pembacaan terakhir, selama belum diubah petugas
+    const v = parseFloat(m.value.trim().replace(",", ".")), r = terbaru(tr.dataset.kec);
+    if (!isNaN(v) && r) { const d = v * 100 - r.cm; sel.value = d > 1 ? "naik" : d < -1 ? "turun" : "tetap"; }
+  }
+});
+$("inBaris").addEventListener("change", e => { if (e.target.classList.contains("tr")) e.target.dataset.manual = "1"; });
+$("inSekarang").addEventListener("click", () => { $("inWaktu").value = ""; });
+$("inSimpan").addEventListener("click", async () => {
+  const pesan = $("inPesan"), data = [], salah = [], bt = $("inSimpan");
+  pesan.style.color = "";
+  const waktu = $("inWaktu").value;
+  if (waktu) {
+    const t = Date.parse(waktu + ":00+08:00");
+    if (isNaN(t) || t > Date.now() + 5 * 60000) { pesan.textContent = "Waktu bacaan tidak boleh di masa depan."; pesan.style.color = "#b3261e"; return; }
+    if (t < Date.now() - BATAS_HARI * 864e5) { pesan.textContent = "Waktu bacaan lebih dari " + BATAS_HARI + " hari lalu."; pesan.style.color = "#b3261e"; return; }
+  }
+  $("inBaris").querySelectorAll("tr").forEach(tr => {
+    const k = tr.dataset.kec, teks = tr.querySelector(".m").value.trim().replace(",", ".");
+    if (teks === "") return;
+    const m = Number(teks);
+    if (!/^-?\d+(\.\d{1,2})?$/.test(teks) || m < -1 || m > 30) { salah.push(k + ": TMA harus angka -1 sampai 30 meter, maksimal 2 angka di belakang koma"); return; }
+    data.push({ kec: k, cm: Math.round(m * 100), tren: tr.querySelector(".tr").value });
+  });
+  if (salah.length) { pesan.innerHTML = esc(salah.join(" · ")); pesan.style.color = "#b3261e"; return; }
+  if (!data.length) { pesan.textContent = "Isi TMA minimal satu kecamatan."; pesan.style.color = "#b3261e"; return; }
+  if (!API) { siapkanApi(); return; }
+  const teksBt = bt.textContent; bt.disabled = true; bt.textContent = "Menyimpan…";
+  try {
+    await kirim({ aksi: "tma_banyak", waktu: waktu, catatan: $("inCat").value, data: data });
+    toast(data.length + " pembacaan TMA tersimpan.", "ok");
+    $("inCat").value = ""; renderSemua();
+  } catch (e) { pesan.textContent = "Gagal menyimpan: " + (e && e.message || "kesalahan tidak diketahui"); pesan.style.color = "#b3261e"; toast("Gagal menyimpan", "err"); }
+  finally { bt.disabled = false; bt.textContent = teksBt; }
+});
+function keInput(tgl, kec) {
+  aturBatasWaktu();
+  $("inWaktu").value = tgl && tgl !== hariIni() ? tgl + "T08:00" : "";   // sel kosong hari lalu: isi tanggalnya (jam bisa diubah)
+  bukaTab("input");
+  const baris = Array.prototype.slice.call($("inBaris").children);
+  const tr = kec ? baris.find(x => x.dataset.kec === kec) : baris.find(x => !valid(terbaru(x.dataset.kec))) || baris[0];
+  if (tr) { tr.querySelector(".m").focus(); tr.scrollIntoView({ block: "center" }); }
+}
+
+// ---------- REKAP ----------
+function barisRekap() {
+  const dari = $("rkDari").value, sampai = $("rkSampai").value, kf = $("rkKec").value;
+  const no = k => { const i = KEC.indexOf(k); return i < 0 ? 99 : i; };
+  return DATA.baris.filter(r => !((dari && r.w.slice(0, 10) < dari) || (sampai && r.w.slice(0, 10) > sampai) || (kf && r.kec !== kf)))
+    .sort((a, b) => a.w < b.w ? 1 : a.w > b.w ? -1 : no(a.kec) - no(b.kec));
+}
+function renderRekap() {
+  const r = barisRekap();
+  $("rkJumlah").textContent = r.length + " pembacaan" + (r.length > TAMPIL_MAKS ? " (menampilkan " + TAMPIL_MAKS + " terbaru; CSV memuat semua)" : "");
+  $("rkRingTeks").textContent = $("rkDari").value && $("rkSampai").value ? tglPendek($("rkDari").value) + " – " + tglPendek($("rkSampai").value) : "";
+  const ring = KEC.filter(k => !$("rkKec").value || k === $("rkKec").value).map(k => {
+    const x = r.filter(q => q.kec === k), cm = x.map(q => q.cm);
+    return { k: k, n: x.length, rata: cm.length ? cm.reduce((a, b) => a + b, 0) / cm.length : null, min: cm.length ? Math.min.apply(null, cm) : null, mx: cm.length ? Math.max.apply(null, cm) : null, akhir: x[0] || null };
+  });
+  $("rkRingkas").innerHTML = '<table><thead><tr><th>Kecamatan</th><th class="n">Pembacaan</th><th class="n">Rata-rata (m)</th><th class="n">Terendah (m)</th><th class="n">Tertinggi (m)</th><th>Terakhir</th></tr></thead><tbody>' +
+    ring.map(x => '<tr><td class="kec">' + esc(x.k) + '</td><td class="n">' + x.n + '</td><td class="n">' + fm(x.rata) + '</td><td class="n">' + fm(x.min) + '</td><td class="n">' + (x.mx == null ? "—" : '<span class="lencana s' + statusCm(x.k, x.mx) + '">' + fm(x.mx) + "</span>") + '</td><td>' + (x.akhir ? fm(x.akhir.cm) + " m · " + esc(wTeks(x.akhir.w)) : "—") + "</td></tr>").join("") + "</tbody></table>";
+  RK = r.slice(0, TAMPIL_MAKS);
+  if (!r.length) { $("rkTabel").innerHTML = '<div class="kosong-teks">Belum ada pembacaan pada rentang ini.</div>'; return; }
+  $("rkTabel").innerHTML = '<table><thead><tr><th>Kecamatan · Waktu bacaan</th><th class="n">TMA</th><th>Tren</th><th>Status</th><th>Petugas</th><th>Catatan</th><th></th></tr></thead><tbody>' +
+    RK.map((x, i) => { const s = statusCm(x.kec, x.cm); return '<tr><td class="rk-judul kec" style="white-space:nowrap">' + esc(x.kec) + ' <span style="font-weight:500;color:var(--muted)">· ' + esc(wTeks(x.w)) + '</span></td><td class="n rk-mm"><b>' + fm(x.cm) + ' m</b></td><td data-l="Tren">' + esc(TREN[x.tren] || x.tren) + '</td><td><span class="lencana s' + s + '">' + STATUS[s] + '</span></td><td data-l="Petugas" style="font-size:12.5px;color:var(--muted)">' + esc(x.pet) + '</td><td data-l="Catatan" style="font-size:13px">' + esc(x.cat) +
+      '</td><td class="rk-aksi" style="white-space:nowrap"><button type="button" class="btn kecil bahaya" data-hapus="' + i + '">Hapus</button></td></tr>'; }).join("") + "</tbody></table>";
+}
+async function hapus(x) {
+  if (!confirm("Hapus pembacaan TMA " + x.kec + " " + fm(x.cm) + " m (" + wTeks(x.w) + ")?")) return;
+  try { await kirim({ aksi: "tma_hapus", wi: x.wi, kec: x.kec, cm: x.cm }); toast("Pembacaan dihapus.", "ok"); renderSemua(); }
+  catch (e) { toast("Gagal menghapus: " + (e && e.message || "kesalahan"), "err"); }
+}
+$("rkTabel").addEventListener("click", e => { const h = e.target.closest("[data-hapus]"); if (h && RK[+h.dataset.hapus]) hapus(RK[+h.dataset.hapus]); });
+["rkDari", "rkSampai", "rkKec"].forEach(id => $(id).addEventListener("change", renderRekap));
+$("rkCsv").addEventListener("click", () => {
+  const r = barisRekap(); if (!r.length) { toast("Tidak ada data untuk diunduh", "err"); return; }
+  const q = v => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"';
+  const csv = "﻿" + [["Waktu bacaan", "Waktu input", "Kecamatan", "Pos duga", "TMA (m)", "Tren", "Status", "Petugas", "Catatan"].map(q).join(",")].concat(r.map(x => [x.w, x.wi, x.kec, x.pos, x.cm / 100, x.tren, STATUS[statusCm(x.kec, x.cm)], x.pet, x.cat].map(q).join(","))).join("\r\n");
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+  a.download = "rekap-tma-" + ($("rkDari").value || "awal") + "_" + ($("rkSampai").value || "akhir") + ".csv";
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+});
+
+// ---------- umum ----------
+document.addEventListener("click", e => {
+  const c = e.target.closest("[data-isi]"); if (!c) return;
+  keInput(c.dataset.isi || "", c.dataset.kec || null);
+});
+function renderSemua() { renderDashboard(); renderRekap(); renderInput(); aturBatasWaktu(); }
+
+(function mulai() {
+  $("trKec").innerHTML = KEC.map(k => "<option>" + esc(k) + "</option>").join("");
+  $("rkKec").innerHTML = '<option value="">Semua kecamatan</option>' + KEC.map(k => "<option>" + esc(k) + "</option>").join("");
+  $("rkDari").value = geser(hariIni(), -13); $("rkSampai").value = hariIni(); $("rkDari").max = $("rkSampai").max = hariIni();
+  renderSemua();
+  bukaTab((location.hash || "").replace("#", ""));
+  window.addEventListener("hashchange", () => bukaTab((location.hash || "").replace("#", "")));
+  muat();
+})();
 })();
 </script>
 </body>
