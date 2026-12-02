@@ -30,7 +30,8 @@ function toast(teks, jenis) {
 
 // ----- bukti hujan "saat ini" per kecamatan: dua sumber independen harus sepakat -----
 // Open-Meteo = model (bukan alat penakar). Untuk peringatan banjir lebih aman peka: 0,1 mm/jam sudah dianggap ada hujan. BMKG = prakiraan resmi, slot 3 jam terdekat.
-const AMBANG_MODEL = 0.3;          // mm/jam (0,1 mm/jam di model Open-Meteo sering hanya derau, bukan hujan nyata)
+const LANTAI_JAM = 0.5;           // mm/jam: estimasi model di bawah ini dianggap derau (sama dengan LANTAI_JAM_MM di Kode.gs)
+const AMBANG_MODEL = 1.0;          // mm/jam (batas hujan ringan BMKG per jam; di bawahnya model sering hanya derau)
 const ADA_HUJAN = /hujan|petir/i;
 const NAMA_LAPOR = ["Tidak hujan", "Ringan", "Sedang", "Lebat", "Sangat lebat"], CUACA_LAPOR = ["", "Hujan Ringan", "Hujan Sedang", "Hujan Lebat", "Hujan Lebat"];
 // laporan hujan lapangan (petugas/warga) berlaku 2 jam; menimpa estimasi model
@@ -52,8 +53,17 @@ function buktiHujan(c) {
   return { mm: mm, om: om, bm: bm, n: n, bmkg: bm ? bc : null, status: n >= 2 ? "Hujan" : n === 1 ? "Kemungkinan hujan" : "Tidak hujan" };
 }
 // Kondisi cuaca tidak boleh bertentangan dengan bukti hujan (kode cuaca model sering "cerah/berawan" padahal hujan).
+// Saring derau model pada data hujan (berlaku juga bila backend belum diperbarui): jam < LANTAI_JAM jadi 0, lalu hitung ulang hujan 1 jam, 24 jam, dan hujan hari ini yang sudah turun.
+function normalHujan(c) {
+  const h = c && c.hujan; if (!h || !h.jam || !h.jam.length || h._n) return; h._n = true;
+  const n = Math.min(24, h.jam.length);
+  for (let i = 0; i < h.jam.length; i++) if ((h.jam[i] || 0) < LANTAI_JAM) h.jam[i] = 0;
+  h.jam1 = h.jam[n - 1] || 0;
+  if (!h.adaManual) h.jam24 = Math.round(h.jam.slice(0, n).reduce((a, b) => a + (b || 0), 0) * 10) / 10;
+  const d = hujanHariIni(c); if (d) h.ini = Math.round(d.tot * 10) / 10;
+}
 function selaraskanCuaca(c) {
-  c._sel = true;
+  c._sel = true; normalHujan(c);
   const cu = c.cuaca;
   if (cu && cu.model) { cu.c = cu.model; delete cu.model; }                    // batalkan koreksi lama dari backend versi sebelumnya
   c.bukti = buktiHujan(c);
