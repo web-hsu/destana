@@ -629,9 +629,9 @@ body:not(.ekspor) .judul .waktu{display:none}
 
 
 /* ---- v7: animasi cuaca saat ini di atas nama tiap kecamatan pada peta (web saja; tidak ikut JPG/PDF) ---- */
-.lbl .lbl-cw{display:flex;align-items:flex-end;justify-content:center;gap:3px;height:36px;margin-bottom:1px}
-.lbl-ik svg{display:block;width:46px;height:38px;overflow:visible;filter:drop-shadow(0 1px 2px rgba(10,40,60,.35))}
-.lbl-cw small{font-size:12.5px;font-weight:800;color:#0a3550;line-height:1;padding-bottom:6px;text-shadow:-1px 0 #fff,1px 0 #fff,0 -1px #fff,0 1px #fff}
+.lbl .lbl-cw{display:flex;align-items:flex-end;justify-content:center;gap:4px;height:58px;margin-bottom:1px}
+.lbl-ik svg{display:block;width:72px;height:58px;overflow:visible;filter:drop-shadow(0 1px 2px rgba(10,40,60,.35))}
+.lbl-cw small{font-size:16px;font-weight:800;color:#0a3550;line-height:1;padding-bottom:9px;text-shadow:-1px 0 #fff,1px 0 #fff,0 -1px #fff,0 1px #fff}
 body.ekspor .lbl-cw{display:none}
 .lbl-ik .an-ray{transform-box:fill-box;transform-origin:center;animation:an-putar 16s linear infinite}
 .lbl-ik .an-inti{transform-box:fill-box;transform-origin:center;animation:an-pulsa 3s ease-in-out infinite}

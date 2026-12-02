@@ -270,8 +270,8 @@ function aturLabel() {
     const p = map.latLngToContainerPoint([l.lat, l.lon]);
     const f = fitur("kecamatan").find(x => x.properties.name === l.name);
     const tepi = f ? cincin(f).map(t => map.latLngToContainerPoint(t)) : null;
-    const naik = l.ik ? 17 : 0;   // label beranimasi: ikon cuaca di atas nama, nama tetap tepat di titik kecamatan
-    return { x: p.x, y: p.y - naik, w: ctx.measureText(l.name).width + 18, h: l.ik ? 56 : 22, naik: naik, di: tepi ? (x, y) => dalamWilayah(tepi, x, y) : null };
+    const naik = l.ik ? 29 : 0;   // label beranimasi: ikon cuaca di atas nama, nama tetap tepat di titik kecamatan
+    return { x: p.x, y: p.y - naik, w: Math.max(ctx.measureText(l.name).width + 18, l.ik ? 108 : 0), h: l.ik ? 80 : 22, naik: naik, di: tepi ? (x, y) => dalamWilayah(tepi, x, y) : null };
   });
   const urut = items.map((_, i) => i).sort((i, j) => items[i].y - items[j].y || items[i].x - items[j].x);
   const off = susunLabel(urut.map(i => items[i]));
