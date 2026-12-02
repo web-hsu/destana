@@ -796,9 +796,16 @@ async function ekspor(jenis) {
   if (jenis === "pdf" && !(window.jspdf && window.jspdf.jsPDF)) { toast("Pustaka PDF belum termuat. Periksa koneksi internet lalu muat ulang halaman.", "err"); return; }
   if (!SNAP) { toast("Data belum dimuat, tunggu sebentar", "err"); return; }
   const teks = bt.textContent, pilihan = kecAktif, posisi = window.scrollY;
+  const metaVp = document.querySelector('meta[name="viewport"]'), metaAsal = metaVp ? metaVp.content : "";
   btJ.disabled = true; btP.disabled = true; bt.textContent = "Memproses…";
   try {
     tutupModal();
+    // layar kecil: sementara pakai lebar 1280 agar gambar/PDF sama dengan tampilan komputer
+    if (metaVp && window.innerWidth < 1270) {
+      metaVp.content = "width=1280";
+      for (let i = 0; i < 20 && window.innerWidth < 1270; i++) await jeda(100);
+      await jeda(400);
+    }
     EKSPOR = true; kecAktif = null;            // gambar selalu berisi ringkasan kabupaten
     // ukur dulu tinggi halaman 2, lalu halaman 1; kedua gambar memakai tinggi halaman yang terpanjang
     const ukurTinggi = () => { body.style.minHeight = ""; return Math.ceil(body.getBoundingClientRect().height); };
@@ -837,7 +844,8 @@ async function ekspor(jenis) {
   } finally {
     EKSPOR = false; kecAktif = pilihan; HAL[0].t = HAL[1].t = undefined; body.style.minHeight = "";
     body.classList.remove("ekspor", "hal1", "hal2");
-    render(); paskanPeta(false); aturLabel(); window.scrollTo(0, posisi);
+    if (metaVp && metaAsal && metaVp.content !== metaAsal) { metaVp.content = metaAsal; await jeda(500); }
+    render(); try { map.invalidateSize(); } catch (e) {} paskanPeta(false); aturLabel(); window.scrollTo(0, posisi);
     btJ.disabled = false; btP.disabled = false; bt.textContent = teks;
   }
 }
@@ -971,6 +979,21 @@ function cwMundur() {
     utcEl.textContent = dua(n.getUTCHours()) + " : " + dua(n.getUTCMinutes()) + " : " + dua(n.getUTCSeconds()) + " UTC";
   }
   detik(); setInterval(detik, 1000);
+
+  // menu geser dari kiri (HP/tablet)
+  const burger = document.getElementById("wBurger"), body = document.body;
+  function menuBuka(b) {
+    body.classList.toggle("menu-buka", !!b);
+    if (burger) { burger.setAttribute("aria-expanded", b ? "true" : "false"); burger.setAttribute("aria-label", b ? "Tutup menu" : "Buka menu"); }
+  }
+  if (burger) {
+    burger.addEventListener("click", () => menuBuka(!body.classList.contains("menu-buka")));
+    document.getElementById("wScrim").addEventListener("click", () => menuBuka(false));
+    document.getElementById("wTutup").addEventListener("click", () => menuBuka(false));
+    document.getElementById("wMenu").addEventListener("click", e => { if (e.target.closest("a")) menuBuka(false); });
+    document.addEventListener("keydown", e => { if (e.key === "Escape") menuBuka(false); });
+    window.addEventListener("resize", () => { if (window.innerWidth > 900) menuBuka(false); });
+  }
 
   const HALAMAN = {
     home:     { judul: "Home" },
