@@ -139,8 +139,6 @@ nav.tab button.aktif span{font-weight:800}
 .w-menu{display:flex;gap:6px}
 .w-menu a{padding:10px 18px;border-radius:10px;font-size:15px;font-weight:500;color:#334155;text-decoration:none;transition:background .15s,color .15s}
 .w-menu a:hover{background:#f1f5f9;color:#0f172a}
-.w-cta{padding:10px 18px;border:1px solid #dbe3ee;border-radius:10px;font-size:14px;font-weight:600;color:#0f172a;text-decoration:none;background:#fff;box-shadow:0 2px 8px rgba(15,23,42,.05)}
-.w-cta:hover{border-color:#c2410c;color:#c2410c}
 .w-pagebar{background:linear-gradient(135deg,#0b3a6b 0%,#1246a8 60%,#1d62d6 100%);color:#fff;position:relative;overflow:hidden;min-height:180px;display:flex;align-items:center}
 .w-pagebar::after{content:"";position:absolute;right:-90px;top:-150px;width:420px;height:420px;border-radius:50%;background:rgba(255,255,255,.07)}
 .w-pagebar-in{max-width:1280px;width:100%;margin:0 auto;padding:24px 20px;position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:28px;box-sizing:border-box}
@@ -168,6 +166,13 @@ nav.tab button.aktif{background:#fde9d6;color:#c2410c;font-weight:700;box-shadow
 }
 @media(max-width:720px){.w-top,.w-nav,.w-pagebar,.kaki-web{display:none!important}}
 @media(max-width:1000px) and (min-width:721px){.kaki-isi{grid-template-columns:1fr 1fr}}
+/* menu atas: rata kanan, sejajar & seimbang */
+.w-nav-in{align-items:center;justify-content:flex-start;gap:24px}
+.w-merek{flex:0 0 auto}
+.w-menu{display:flex;align-items:center;gap:4px;margin-left:auto;flex-wrap:nowrap}
+.w-menu a{display:inline-flex;align-items:center;justify-content:center;height:42px;padding:0 16px;box-sizing:border-box;white-space:nowrap;line-height:1}
+.w-menu a.aktif{background:#fde9d6;color:#c2410c;font-weight:700}
+@media(max-width:1100px){.w-nav-in{gap:14px}.w-menu a{padding:0 11px;font-size:14px}.w-merek{gap:16px}.w-merek img{height:44px}}
 </style>
 </head>
 <body>
@@ -177,8 +182,7 @@ nav.tab button.aktif{background:#fde9d6;color:#c2410c;font-weight:700;box-shadow
 </div></div>
 <nav class="web-only w-nav" aria-label="Menu utama"><div class="w-nav-in">
   <a class="w-merek" href="../#home"><img src="../logo-pemda-tegak.png?v=1" alt="Logo Pemerintah Kabupaten Hulu Sungai Utara"><img src="../logo-bpbd.png?v=1" alt="Logo BPBD Hulu Sungai Utara"></a>
-  <div class="w-menu"><a href="../#home">Home</a><a href="../#peta">Peta</a><a href="../#data">Data</a><a href="../#download">Download</a></div>
-  <a class="w-cta" href="../#download">Unduh Laporan</a>
+  <div class="w-menu"><a href="../#home">Home</a><a href="../#peta">Peta</a><a href="../curah-hujan/" class="aktif" aria-current="page">Curah Hujan</a><a href="../tma/">TMA</a><a href="../#data">Data</a><a href="../#download">Download</a></div>
 </div></nav>
 <div class="web-only w-pagebar"><div class="w-pagebar-in">
   <div>
