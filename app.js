@@ -312,7 +312,7 @@ function opsiPandang() {
   const bawah = j && getComputedStyle(j).position === "absolute" ? Math.max(14, Math.ceil(map.getContainer().getBoundingClientRect().bottom - j.getBoundingClientRect().top) + 10) : 14;
   // tampilan web (bukan ekspor, layar lebar): kartu cuaca dan legenda kecil di sudut, jadi wilayah dipusatkan penuh di tengah peta
   const web = !EKSPOR && w > 900;
-  return { paddingTopLeft: [web ? 12 : (w > 1000 ? 395 : 12), 10], paddingBottomRight: [web ? 12 : (w > 1000 ? 175 : 12), bawah], maxZoom: 14, animate: false };
+  return { paddingTopLeft: [web ? 28 : (w > 1000 ? 395 : 12), web ? 24 : 10], paddingBottomRight: [web ? 28 : (w > 1000 ? 175 : 12), web ? Math.max(bawah, 28) : bawah], maxZoom: 14, animate: false };
 }
 function paskanPeta(animasi) {
   if (!map.getContainer().offsetWidth) return;   // peta sedang disembunyikan
@@ -321,7 +321,7 @@ function paskanPeta(animasi) {
   try {
     // cari zoom terbesar (kelipatan 0,05) yang masih memuat seluruh wilayah di area yang tidak tertutup kartu
     const sz = map.getSize(), pl = o.paddingTopLeft, pr = o.paddingBottomRight;
-    const perbesar = kecAktif ? 1 : 1.1;   // lebar boleh dilebihi sedikit agar nama kecamatan tidak bertumpuk; tinggi tidak, agar tidak tertutup panel bawah
+    const perbesar = kecAktif ? 1 : (!EKSPOR && sz.x > 900 ? 0.97 : 1.1);   // web: seluruh batas wilayah harus muat; ekspor/HP tetap   // lebar boleh dilebihi sedikit agar nama kecamatan tidak bertumpuk; tinggi tidak, agar tidak tertutup panel bawah
     const aw = (sz.x - pl[0] - pr[0]) * perbesar, ah = sz.y - pl[1] - pr[1];
     if (aw < 100 * perbesar || ah < 100) throw new Error("area kecil");
     let z = 8;
